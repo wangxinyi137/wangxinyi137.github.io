@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>计算机网络学习笔记-第五章 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="while 语句时还有另外两个重要的命令 continue，break 来跳过循环，continue 用于跳过该次循环，break 则是用于退出循环，此外”判断条件”还可以是个常值，表示循环必定成立，具体用法如下： continue 和 break 用法i &#x3D; 1while i &lt; 10:    i +&#x3D; 1    if i%2 &gt; 0:     # 非双数时跳过输">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机网络学习笔记-第五章">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="while 语句时还有另外两个重要的命令 continue，break 来跳过循环，continue 用于跳过该次循环，break 则是用于退出循环，此外”判断条件”还可以是个常值，表示循环必定成立，具体用法如下： continue 和 break 用法i &#x3D; 1while i &lt; 10:    i +&#x3D; 1    if i%2 &gt; 0:     # 非双数时跳过输">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/image-20261127130451691.png">
+<meta property="article:published_time" content="2026-11-27T01:54:25.000Z">
+<meta property="article:modified_time" content="2026-11-27T05:28:50.106Z">
+<meta property="article:author" content="wangxinyi137">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/image-20261127130451691.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-计算机网络学习笔记-第五章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-11-27T01:54:25.000Z" itemprop="datePublished">2026-11-27</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      计算机网络学习笔记-第五章
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>while 语句时还有另外两个重要的命令 continue，break 来跳过循环，continue 用于跳过该次循环，break 则是用于退出循环，此外”判断条件”还可以是个常值，表示循环必定成立，具体用法如下：</p>
+<h1 id="continue-和-break-用法"><a href="#continue-和-break-用法" class="headerlink" title="continue 和 break 用法"></a>continue 和 break 用法</h1><p>i &#x3D; 1<br>while i &lt; 10:<br>    i +&#x3D; 1<br>    if i%2 &gt; 0:     # 非双数时跳过输出<br>        continue<br>    print i         # 输出双数2、4、6、8、10</p>
+<p>i &#x3D; 1<br>while 1:            # 循环条件为1必定成立<br>    print i         # 输出1~10<br>    i +&#x3D; 1<br>    if i &gt; 10:     # 当i大于10时跳出循环<br>        break</p>
+<p>while 只写进入循环的条件 count &lt; 9，不需要单独写 count &gt;&#x3D;9 的判断！<br>循环规则：<br>while 条件:<br>✅ 条件为 True → 进入循环执行循环体<br>❌ 条件为 False → 直接退出循环<br>python<br>￼<br>￼<br>￼<br>￼<br>count &#x3D; 0<br>while (count &lt; 9):<br>    print ‘The count is:’,<br> count<br>    count<br>&#x3D; count + 1<br>print “Good bye!”<br>￼<br>补充：这是 Python2 的语法（print不加括号），Python3 运行会报错，改成 print(“xxx”)<br>￼<br>一步步跟着走<br>初始：count &#x3D; 0</p>
+<ol>
+<li>判断 0 &lt; 9 → True → 打印，count 变成 1</li>
+<li>判断 1 &lt; 9 → True → 打印，count 变成 2<br>……</li>
+<li>判断 8 &lt; 9 → True → 打印，count 变成 9</li>
+<li>判断 9 &lt; 9 → False！<br>👉 条件不成立，不再执行循环里面代码，跳出 while，执行后面的 print(“Good bye!”)<br>✅ count &gt;&#x3D;9 就是 count &lt;9 的反面，条件不成立的时候自动触发退出，不用额外写 if 判断。<br>画图理解<br>plaintext<br>￼<br>￼<br>开始<br>count &#x3D; 0<br>┌───────────────┐<br>│ 判断 count &lt;9？│<br>│     ├─是→执行循环体（打印+count+1）→回到判断<br>│     └─否→跳出循环<br>└───────────────┘<br>打印 Good bye!<br>结束<br>￼<br>￼<br>对比你之前学的 if<br>if 是一次性判断：<br>python<br>￼<br>￼<br>￼<br>￼<br>if count &lt; 9:<br> …<br>￼<br>while 是循环反复判断：每一轮循环结束，都回头重新判断一次条件。<br>易错点<br>为什么打印到 8，没有 9？<br>因为当 count&#x3D;9 的时候，9&lt;9 是 False，根本不会进入循环体执行 print，所以不会输出 9。<br>￼<br>Python3 兼容改写版本（你平时写代码用这个）<br>python<br>￼<br>￼<br>￼<br>￼<br>count &#x3D; 0<br>while count &lt; 9:<br> print(‘The count is:’, count)<br> count<br>&#x3D; count + 1<br>print(“Good bye!”)<br>￼<br>￼<br>拓展：和 break 写法对比（方便后面学）<br>如果用 break，就需要在循环里面写 if count &gt;&#x3D;9: break：<br>python<br>￼<br>￼<br>￼<br>￼<br>count &#x3D; 0<br>while True:   # 永远为真的循环<br> print(‘The count is:’, count)<br> count<br>&#x3D; count + 1<br> if count &gt;&#x3D;9:<br> break<br>print(“Good bye!”)<br>￼<br>👉 这才是主动写 count&gt;&#x3D;9 的场景！<br>两种写法区别：</li>
+<li>普通 while：在 while 行写继续循环的条件，条件失效自动退出（现在这个例子）</li>
+<li>while True + break：无限循环，在内部 if 判断满足退出条件，手动 break 跳出</li>
+</ol>
+<p>无限循环<br>如果条件判断语句永远为 true，循环将会无限的执行下去，如下实例：<br>实例<br>#!&#x2F;usr&#x2F;bin&#x2F;python</p>
+<h1 id="coding-UTF-8"><a href="#coding-UTF-8" class="headerlink" title="-- coding: UTF-8 --"></a>-<em>- coding: UTF-8 -</em>-</h1><p>var &#x3D; 1<br>while var &#x3D;&#x3D; 1 :  # 该条件永远为true，循环将无限执行下去<br>   num &#x3D; raw_input(“Enter a number  :”)<br>   print “You entered: “, num</p>
+<p>print “Good bye!”<br>以上实例输出结果：<br>Enter a number  :20<br>You entered:  20<br>Enter a number  :29<br>You entered:  29<br>Enter a number  :3<br>You entered:  3<br>Enter a number between :Traceback (most recent call last):<br>  File “test.py”, line 5, in <module><br>    num<br>&#x3D; raw_input(“Enter a number :”)<br>KeyboardInterrupt<br>注意：以上的无限循环你可以使用 CTRL+C 来中断循环。</p>
+<p>python<br>￼<br>￼<br>￼<br>￼<br>#!&#x2F;usr&#x2F;bin&#x2F;python<br>flag<br>&#x3D; 1<br>while (flag): print ‘Given flag is really true!’<br>print “Good bye!”<br>￼</p>
+<ol>
+<li>在 Python 里，非 0 数字代表布尔真，flag &#x3D; 1 → 条件恒成立。</li>
+<li>while(flag) 条件永远为 True，会无限循环执行 print。</li>
+<li>下面那句 print “Good bye!” 永远没有机会执行到。<br>✅ 输出结果：<br>无限不停地打印：<br>plaintext<br>￼<br>￼<br>Given flag is really true!<br>Given flag is really true!<br>Given flag is really true!<br>……（无限刷屏）<br>￼<br>终止方式：按下 Ctrl + C 中断程序。</li>
+</ol>
+<p>Python 中用 elif 代替了 else if，所以if语句的关键字为：if – elif – else。<br>注意：<br>1、每个条件后面要使用冒号 :，表示接下来是满足条件后要执行的语句块。<br>2、使用缩进来划分语句块，相同缩进数的语句在一起组成一个语句块。<br>3、在 Python 中没有 switch…case 语句，但在 Python3.10 版本添加了 match…case，功能也类似，详见下文。<br>Gif 演示：<br>￼<br>￼</p>
+<p>enumerate() 详解<br>enumerate 是 Python 内置函数，作用：遍历序列，同时拿到 索引 + 元素值<br>语法：<br>python<br>￼<br>￼<br>￼<br>￼<br>enumerate(可迭代对象, start&#x3D;0)<br>￼<br>• start：索引从几开始，默认 0<br>基础写法<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [“苹果”, “香蕉”, “橙子”]</p>
+<p>for i, v in enumerate(lst):<br>    print(i, v)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>0 苹果<br>1 香蕉<br>2 橙子<br>￼<br>• i → 索引<br>• v → 当前元素<br>start 参数（索引不从 0 开始）<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [“苹果”, “香蕉”, “橙子”]<br>for i, v in enumerate(lst, start&#x3D;1):<br>    print(i, v)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>1 苹果<br>2 香蕉<br>3 橙子<br>￼<br>做题、编号列表经常用 start&#x3D;1<br>和普通 for 对比（帮你理解差别）<br>普通写法（要自己维护下标，麻烦）：<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [“a”,”b”,”c”]<br>i<br>&#x3D; 0<br>for v in lst:<br>    print(i, v)<br>    i<br>+&#x3D; 1<br>￼<br>enumerate 就是帮你自动做这个下标计数。<br>常见场景</p>
+<ol>
+<li>需要知道元素在第几个位置</li>
+<li>需要同时打印序号 + 内容</li>
+<li>需要根据索引修改原列表的值<br>python<br>￼<br>￼<br>￼<br>￼<br>nums &#x3D; [10,20,30]<br>for idx, val in enumerate(nums):<br> nums<br>[idx] &#x3D; val * 2<br>print(nums) # [20,40,60]<br>￼<br>拆包说明<br>for i, v in enumerate(lst)<br>enumerate 每次循环产出一个元组 (索引, 值)，等价于：<br>python<br>￼<br>￼<br>￼<br>￼<br>for item in enumerate(lst):<br> i<br>&#x3D; item[0]<br> v<br>&#x3D; item[1]<br>￼<br>i, v 就是元组解包。<br>小坑提醒<br>• enumerate 只给遍历顺序的序号，不是元素本身自带的编号！<br>• 字典不能直接 enumerate，如果要遍历字典：<br>python<br>￼<br>￼<br>￼<br>￼<br>d &#x3D; {“a”:1,”b”:2}<br>for i, (k, v) in enumerate(d.items()):<br> print(i, k, v)<br>￼<br>0 a 1<br>1 b 2</li>
+</ol>
+<p>range () 详解<br>range 是 Python 内置函数，用来生成一串连续的整数序列，经常搭配 for 循环使用。<br>注意：range 本身不是列表，是一个 “可迭代对象”，只存规则，不一次性把所有数字放内存，很省空间。<br>三种写法</p>
+<ol>
+<li>range (结束值) → 从 0 开始，到【结束值 - 1】<br>python<br>￼<br>￼<br>￼<br>￼<br>for i in range(5):<br> print(i)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>0<br>1<br>2<br>3<br>4<br>￼<br>✅ 规则：range(n) → 0,1,2,…,n-1，不包含 n</li>
+<li>range (起始值，结束值)<br>python<br>￼<br>￼<br>￼<br>￼<br>for i in range(2,6):<br> print(i)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>2<br>3<br>4<br>5<br>￼<br>从 2 开始，到 5 停止，不包含 6</li>
+<li>range (起始值，结束值，步长)<br>步长 &#x3D; 每次加多少<br>python<br>￼<br>￼<br>￼<br>￼<br>for i in range(1,10,2):<br> print(i)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>1<br>3<br>5<br>7<br>9<br>￼<br>每次 +2，到小于 10 为止<br>步长也可以写负数（倒着数）：<br>python<br>￼<br>￼<br>￼<br>￼<br>for i in range(5,0,-1):<br> print(i)<br>￼<br>输出：<br>plaintext<br>￼<br>￼<br>5<br>4<br>3<br>2<br>1<br>￼<br>range 和 enumerate 的对比（重点！别搞混）<br>• range：只拿数字，一般用来当索引<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [10,20,30]<br>for i in range(len(lst)):<br> print(i, lst[i])<br>￼<br>• enumerate：直接同时拿到 索引 i 和 值 v，更方便<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [10,20,30]<br>for i, v in enumerate(lst):<br> print(i, v)<br>￼<br>常用小例子</li>
+<li>循环执行 10 次<br>python<br>￼<br>￼<br>￼<br>￼<br>for _ in range(10):<br> print(“hello”)<br>￼<br>_ 代表这个数字我们不用</li>
+<li>配合列表修改元素（需要索引的时候）<br>python<br>￼<br>￼<br>￼<br>￼<br>nums &#x3D; [1,2,3]<br>for i in range(len(nums)):<br> nums<br>[i] *&#x3D; 2<br>print(nums)<br>￼<br>坑点</li>
+<li>一定记住：左闭右开，取不到结束数字<br>range(1,5) 只有 1,2,3,4，没有 5</li>
+<li>range 只能放整数，不能写小数</li>
+<li>想要把 range 转成列表：list(range(1,5)) → [1,2,3,4]</li>
+</ol>
+<p>python<br>￼<br>￼<br>￼<br>￼<br>a, b &#x3D; 0, 1<br>while b &lt; 10:<br>    print(b)<br>    a<br>, b &#x3D; b, a +<br> b<br>￼<br>斐波那契数列规则：后一个数 &#x3D; 前面两个数相加<br>数列：1, 1, 2, 3, 5, 8, 13……<br>￼<br>逐轮拆解（重点是 a, b &#x3D; b, a+b 这一行！）<br>初始：a&#x3D;0，b&#x3D;1<br>循环条件：b &lt; 10，只要 b 小于 10 就继续循环</p>
+<ol>
+<li>第 1 轮<br>• b&#x3D;1，满足 1&lt;10<br>• print (b) → 输出 1<br>• a, b &#x3D; b, a+b<br>先算右边：b&#x3D;1，a+b&#x3D;0+1&#x3D;1<br>→ 赋值：a&#x3D;1，b&#x3D;1</li>
+<li>第 2 轮<br>• b&#x3D;1，满足 1&lt;10<br>• print (b) → 输出 1<br>• 右边：b&#x3D;1，a+b&#x3D;1+1&#x3D;2<br>→ a&#x3D;1，b&#x3D;2</li>
+<li>第 3 轮<br>• b&#x3D;2 &lt;10<br>• print → 2<br>• 右边：b&#x3D;2，a+b&#x3D;1+2&#x3D;3<br>→ a&#x3D;2，b&#x3D;3</li>
+</ol>
+<p>Python 运算优先级（从高到低，越上面越先算）<br>口诀：括号 &gt; 幂运算 &gt; 正负号 &gt; 乘除取余 &gt; 加减 &gt; 比较 &gt; 逻辑 not &gt; and &gt; or<br>表格<br>￼<br>￼<br>￼<br>优先级<br>运算符<br>说明<br>1（最高）<br>()<br>括号，括号里面优先算，可以改变顺序<br>2<br>**<br>幂运算（次方），2<em>*3 就是 2 的 3 次方<br>3<br>+x、-x<br>正号、负号（一元运算符）<br>4<br>*、&#x2F;、&#x2F;&#x2F;、%<br>乘、除、地板除、取余<br>5<br>+、-<br>加法、减法<br>6<br>&lt;、&lt;&#x3D;、&gt;、&gt;&#x3D;、&#x3D;&#x3D;、!&#x3D;<br>比较运算，结果是 True &#x2F; False<br>7<br>not<br>逻辑非<br>8<br>and<br>逻辑与<br>9（最低）<br>or<br>逻辑或<br>✅ 同优先级：大部分从左往右算<br>唯一例外：幂运算 ** 是从右往左算<br>python<br>￼<br>￼<br>￼<br>￼<br>2 ** 3 ** 2   # 等价 2 ** (3**2) → 2</em>*9&#x3D;512，不是 (2**3)**2<br>￼<br>￼<br>举例子理解<br>例 1：<br>python<br>￼<br>￼<br>￼<br>￼<br>3 + 4 * 2<br>￼</p>
+<ul>
+<li>优先级高于 + → 先算 4*2&#x3D;8，再 3+8&#x3D;11<br>例 2：<br>python<br>￼<br>￼<br>￼<br>￼<br>(3 + 4) * 2<br>￼<br>括号最高，先算 3+4&#x3D;7，再乘 2，结果 14<br>例 3：逻辑混合<br>python<br>￼<br>￼<br>￼<br>￼<br>1&gt;0 and 2&lt;0 or 3&gt;1<br>￼<br>优先级：and 高于 or<br>先算 1&gt;0 and 2&lt;0 → True and False → False<br>再算 False or 3&gt;1 → False or True → True</li>
+</ul>
+<img src="计算机网络学习笔记-第五章/image-20261127130451691.png" alt="image-20261127130451691" style="zoom:50%;" />
+
+
+
+
+
+
+
+
+
+<p>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; [‘Google’, ‘Runoob’, ‘Zhihu’, ‘Taobao’, ‘Wiki’]<br>￼<br>索引对照表（正数、负数一起看）<br>表格<br>￼<br>￼<br>￼<br>正数索引<br>0<br>1<br>2<br>3<br>4<br>元素<br>Google<br>Runoob<br>Zhihu<br>Taobao<br>Wiki<br>负数索引<br>-5<br>-4<br>-3<br>-2<br>-1<br>负数索引规则：-1 最后一个，-2 倒数第二个，以此往前数<br>• Wiki → -1<br>• Taobao → -2<br>• Zhihu → -3<br>• Runoob → -4<br>• Google → -5<br>￼<br>第一句：print(“list[1]: “, list[1])<br>list[1] 取正数索引 1的元素<br>输出：Runoob<br>第二句切片：list[1:-2]<br>切片通用格式：lst[start : end]<br>✅ 规则：包含 start，不包含 end（左闭右开）<br>• start &#x3D; 1：从索引 1（Runoob）开始，取它<br>• end &#x3D; -2：-2 对应 Taobao，到这里停止，不取 Taobao<br>我们顺着取：<br>索引 1 → Runoob ✅<br>索引 2 → Zhihu ✅<br>索引 3 → Taobao ❌（end 是 - 2 也就是索引 3，不包含）<br>所以拿到 [‘Runoob’, ‘Zhihu’]，和运行结果一致。<br>￼<br>切片补充要点</p>
+<ol>
+<li>切片里可以正数、负数混合写，这题就是典型</li>
+<li>[a:b] 永远记住：取到 b 对应的位置之前，b 本身不要</li>
+</ol>
+<p>Python 布尔 bool<br>布尔类型只有两个值：<br>python<br>￼<br>￼<br>￼<br>￼<br>True    # 真，本质等价数字 1<br>False   # 假，本质等价数字 0<br>￼<br>类型：type(True) → &lt;class ‘bool’&gt;<br>bool 是 int 的子类！isinstance(True, int) 结果是 True<br>一、核心考点 1：哪些东西是假（False）【必考！】<br>假值（在 if、while 条件里自动当成 False）<br>plaintext<br>￼<br>￼<br>0、0.0、0j<br>“” 空字符串<br>[] 空列表<br>{} 空字典<br>() 空元组<br>set() 空集合<br>None<br>￼<br>其余所有值，全部默认为 True<br>python<br>￼<br>￼<br>￼<br>￼<br>if “0”:    # 非空字符串，True<br>if [0]:    # 列表不为空，True<br>￼<br>✅ 速记：空、0、None 为假；剩下全是真<br>二、核心考点 2：布尔运算（逻辑运算符优先级：not &gt; and &gt; or）<br>• not 非：取反<br>python<br>￼<br>￼<br>￼<br>￼<br>not True   # False<br>not 0      # True<br>￼<br>• and 与：两边都真才是真；短路特性<br>左边为 False，直接返回左边，不执行右边<br>• or 或：一边真就为真；短路特性<br>左边为 True，直接返回左边，不执行右边<br>✨ 重要考点：and &#x2F;or 不一定返回 True&#x2F;False，返回最后求值的那个值<br>python<br>￼<br>￼<br>￼<br>￼<br>3 and 4   # 4<br>0 and 4   # 0<br>3 or 0    # 3<br>0 or None # None<br>￼<br>口诀：<br>• and：找假，找到假就返回假；全是真返回最后一个<br>• or：找真，找到真就返回真；全假返回最后一个<br>三、核心考点 3：比较运算符，结果是布尔<br>python<br>￼<br>￼<br>￼<br>￼<br>1 &lt; 2       # True<br>2 &#x3D;&#x3D; 3      # False<br>2 !&#x3D; 3      # True<br>“abc” &gt; “ab” # 字符串按ASCII比较<br>￼<br>链式比较（Python 特色，考试常考）<br>python<br>￼<br>￼<br>￼<br>￼<br>1 &lt; 3 &lt; 5   # 等价 1&lt;3 and 3&lt;5<br>￼<br>四、核心考点 4：bool () 强制转换函数<br>python<br>￼<br>￼<br>￼<br>￼<br>bool(0)       # False<br>bool(100)     # True<br>bool(“hi”)    # True<br>bool(“”)      # False<br>bool([])      # False<br>bool([1,2])   # True<br>￼<br>五、高频坑点（选择题最爱出）</p>
+<ol>
+<li>True &#x3D;&#x3D; 1 → True；False &#x3D;&#x3D; 0 → True<br>python<br>￼<br>￼<br>￼<br>￼<br>print(True + 1) # 2，布尔可以参与算术<br>￼</li>
+<li>None 和 0、”” 不一样！None &#x3D;&#x3D; False 是 False</li>
+<li>空字符串 “” 是假，但是 “ “（带空格）是真！</li>
+<li>[] &#x3D;&#x3D; False → False，只是在 if 判断里被当成假，本身不等于 False<br>python<br>￼<br>￼<br>￼<br>￼<br>if []:<br> print(“ok”) # 不会执行<br>print([] &#x3D;&#x3D; False) # False<br>￼<br>区分两个概念：<br>✅ 布尔上下文（if&#x2F;while）：隐式转换<br>✅ &#x3D;&#x3D; 相等判断：严格对比</li>
+<li>短路问题：<br>python<br>￼<br>￼<br>￼<br>￼<br>a &#x3D; 0<br>b<br>&#x3D; 1<br>res<br>&#x3D; a and (b +&#x3D; 1) # 报错不会出现！因为a是0，and直接短路，右边根本不跑<br>￼<br>六、配套使用场景考点</li>
+<li>if 变量: 写法，就是隐式 bool () 判断<br>python<br>￼<br>￼<br>￼<br>￼<br>lst &#x3D; []<br>if lst:<br> print(“不为空”)<br>else:<br> print(“是空”)<br>￼</li>
+<li>推导式、filter、while 循环条件大量用到布尔判断</li>
+<li>三目运算符也依赖布尔结果<br>python<br>￼<br>￼<br>￼<br>￼<br>a &#x3D; 10 if True else 20<br>￼<br>七、考点速记清单（考前背）</li>
+<li>bool 只有两个字面量：True &#x2F; False</li>
+<li>假值集合：0、0.0、””、[]、{}、()、set ()、None</li>
+<li>优先级：not &gt; and &gt; or</li>
+<li>and&#x2F;or 短路，返回原对象，不一定返回布尔</li>
+<li>True 本质是 1，False 本质是 0，可以加减</li>
+<li>if x 是隐式布尔转换，不等于 x &#x3D;&#x3D; True</li>
+<li>链式比较 a &lt; b &lt; c 等价 a&lt;b and b&lt;c</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmwyjml0n00062s8f2xiegacs" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">计算机网络学习笔记-第四章</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/">计算机网络学习笔记-第五章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/">计算机网络学习笔记-第四章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/">计算机网络学习笔记-第三章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/">计算机网络学习笔记-第二章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/">计算机网络学习笔记-第一章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 wangxinyi137<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
