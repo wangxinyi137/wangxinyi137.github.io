@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>计算机网络学习笔记-第6章 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="1.比较运算符输出结果是T&#x2F;F  2.注意最后一个print有点像if not和缩进  3.了解了python中的内置函数（直接用不用导入) print、input、type、int、float、str、bool、list、len、abs、max、min、sum、round、range、sorted、help 4.input函数 a.基础语法：变量 &#x3D; input(“提示文字”">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机网络学习笔记-第6章">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="1.比较运算符输出结果是T&#x2F;F  2.注意最后一个print有点像if not和缩进  3.了解了python中的内置函数（直接用不用导入) print、input、type、int、float、str、bool、list、len、abs、max、min、sum、round、range、sorted、help 4.input函数 a.基础语法：变量 &#x3D; input(“提示文字”">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095333.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-103757.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-104432.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-105635.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-110452-1795835156774.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123044.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123901.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-124132.png">
+<meta property="article:published_time" content="2026-11-28T02:04:41.000Z">
+<meta property="article:modified_time" content="2026-11-28T13:29:35.228Z">
+<meta property="article:author" content="wangxinyi137">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-计算机网络学习笔记-第6章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-11-28T02:04:41.000Z" itemprop="datePublished">2026-11-28</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      计算机网络学习笔记-第6章
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>1.比较运算符输出结果是T&#x2F;F</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png" alt="屏幕截图 2026-11-28 095451"></p>
+<p>2.注意最后一个print有点像if not和缩进</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095333.png" alt="屏幕截图 2026-11-28 095333"></p>
+<p>3.了解了python中的内置函数（直接用不用导入)</p>
+<p>print、input、type、int、float、str、bool、list、len、abs、max、min、sum、round、range、sorted、help</p>
+<p>4.input函数</p>
+<p>a.基础语法：变量 &#x3D; input(“提示文字”)</p>
+<p>b.input () 默认拿到的数据类型永远是字符串 str           例子：1.</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">num = input(&quot;请输入一个数字：&quot;)</span><br><span class="line">print(type(num))  # &lt;class &#x27;str&#x27;&gt;</span><br></pre></td></tr></table></figure>
+
+<p>2.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-103757.png" alt="屏幕截图 2026-11-28 103757"></p>
+<p>4.if镶嵌</p>
+<p>例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-104432.png" alt="屏幕截图 2026-11-28 104432"></p>
+<p>我的疑惑：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-105635.png" alt="屏幕截图 2026-11-28 105635"></p>
+<p>第一个elif为什么不加分数小于90这个条件（if … elif … 是顺序判断，一旦前面条件成立，后面直接跳过不执行。能走到 <code>elif score &gt;=60</code> 的时候，就已经暗含了：<code>score &lt; 90</code>）(else <strong>没有条件</strong>，它就是 “剩下所有情况”，前面 if 不成立才轮到它。例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-110452-1795835156774.png" alt="屏幕截图 2026-11-28 110452">)</p>
+<p>5.1</p>
+<p>a.input() 一次只能读取一行输入，但是可以配合 split() 实现一行输入多个数据。</p>
+<p>b.例子</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a, b = map(int, input(&quot;输入两个整数，空格隔开：&quot;).split())</span><br><span class="line">print(a + b)</span><br></pre></td></tr></table></figure>
+
+<p>6.例题：输入两个信息：是否会员（输入 1 代表是，0 代表不是）、消费金额 money<br>• 如果是会员：<br>◦ money &gt;&#x3D; 1000：输出【VIP 大客户】<br>◦ money &gt;&#x3D; 500：输出【VIP 普通客户】<br>◦ 否则：输出【VIP 小额客户】<br>• 如果不是会员：<br>◦ money &gt;&#x3D; 1000：输出【非会员大客户】<br>◦ 否则：输出【普通散客】</p>
+<p>答案：（注意input里的描述，if和print的缩进）</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">is_vip = int(input(&quot;是否会员（1是，0不是）：&quot;))</span><br><span class="line">money = float(input(&quot;请输入消费金额：&quot;))</span><br><span class="line"></span><br><span class="line">if is_vip == 1:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;VIP大客户&quot;)</span><br><span class="line">    elif money &gt;= 500:</span><br><span class="line">        print(&quot;VIP普通客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;VIP小额客户&quot;)</span><br><span class="line">else:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;非会员大客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;普通散客&quot;)</span><br></pre></td></tr></table></figure>
+
+<p>7.学习return</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">def add(a, b):</span><br><span class="line">    res = a + b</span><br><span class="line">    print(res)</span><br><span class="line"></span><br><span class="line">s = add(3,5)</span><br><span class="line">print(s)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">8</span><br><span class="line">None</span><br></pre></td></tr></table></figure>
+
+<p>第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
+<p>8.可更改对象与不可更改对象</p>
+<p>不可变类型：变量赋值 a&#x3D;5 后再赋值 a&#x3D;10，这里实际是新生成一个 int 值对象 10，再让 a 指向它，而 5 被丢弃，不是改变 a 的值，相当于新生成了 a。<br>可变类型：变量赋值 la&#x3D;[1,2,3,4] 后再赋值 la[2]&#x3D;5 则是将 list la 的第三个元素值更改，本身la没有动，只是其内部的一部分值被修改了。</p>
+<p>8.了解函数</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123044.png" alt="屏幕截图 2026-11-28 123044"></p>
+<p>a.有的函数有返回值有的没有，有返回值的可以用一个变量去接受它，没有返回值的用变量去接受输出就会为None</p>
+<p>b.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123901.png" alt="屏幕截图 2026-11-28 123901"></p>
+<p>输出函数名</p>
+<p>print函数中两特殊参数<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-124132.png" alt="屏幕截图 2026-11-28 124132"></p>
+<p>c.调用函数必须先定义再调用</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmx1mi1f90001yg8f1v6tfnot" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          计算机网络学习笔记-第7章
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">计算机网络学习笔记-第五章</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/">计算机网络学习笔记-第7章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/">计算机网络学习笔记-第6章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/">计算机网络学习笔记-第五章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/">计算机网络学习笔记-第四章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/">计算机网络学习笔记-第三章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 wangxinyi137<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
