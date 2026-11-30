@@ -16,8 +16,8 @@
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/image-20261127130451691.png">
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-27-190416.png">
 <meta property="article:published_time" content="2026-11-27T01:54:25.000Z">
-<meta property="article:modified_time" content="2026-11-28T17:02:04.318Z">
-<meta property="article:author" content="wangxinyi137">
+<meta property="article:modified_time" content="2026-11-30T14:04:55.204Z">
+<meta property="article:author" content="hahaha">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/image-20261127130451691.png">
   
@@ -110,12 +110,13 @@
 <p>b.while True + break：无限循环，在内部 if 判断满足退出条件，手动 break 跳出</p>
 <p>3.无限循环<br>如果条件判断语句永远为 true，循环将会无限的执行下去，如下实例：</p>
 <p>var &#x3D; 1<br>while var &#x3D;&#x3D; 1 :  # 该条件永远为true，循环将无限执行下去<br>   num &#x3D; raw_input(“Enter a number  :”)<br>   print “You entered: “, num</p>
-<p>print “Good bye!”<br>以上实例输出结果：<br>Enter a number  :20<br>You entered:  20<br>Enter a number  :29<br>You entered:  29<br>Enter a number  :3<br>You entered:  3<br>Enter a number between :Traceback (most recent call last):<br>  File “test.py”, line 5, in <module><br>    num<br>&#x3D; raw_input(“Enter a number :”)<br>KeyboardInterrupt<br>注意：以上的无限循环你可以使用 CTRL+C 来中断循环。</p>
+<p>print “Good bye!”<br>以上实例输出结果：<br>Enter a number  :20<br>You entered:  20<br>Enter a number  :29<br>You entered:  29</p>
+<p>注意：以上的无限循环你可以使用 CTRL+C 来中断循环。</p>
 <p>4.flag &#x3D; 1<br>while (flag): print ‘Given flag is really true!’<br>print “Good bye!”<br>￼思考：</p>
 <ol>
 <li>在 Python 里，非 0 数字代表布尔真，flag &#x3D; 1 → 条件恒成立。</li>
 <li>while(flag) 条件永远为 True，会无限循环执行 print。</li>
-<li>下面那句 print “Good bye!” 永远没有机会执行到。<br>✅ 输出结果：<br>无限不停地打印：<br>plaintext<br>￼<br>￼<br>Given flag is really true!<br>Given flag is really true!<br>Given flag is really true!<br>……（无限刷屏）<br>￼<br>终止方式：按下 Ctrl + C 中断程序。</li>
+<li>下面那句 print “Good bye!” 永远没有机会执行到。<br>✅ 输出结果：<br>无限不停地打印：<br>￼<br>￼<br>Given flag is really true!<br>Given flag is really true!<br>Given flag is really true!<br>……（无限刷屏）<br>￼<br>终止方式：按下 Ctrl + C 中断程序。</li>
 </ol>
 <p>5.Python 中用 elif 代替了 else if，所以if语句的关键字为：if – elif – else。<br>注意：<br>a、每个条件后面要使用冒号 :，表示接下来是满足条件后要执行的语句块。<br>b、使用缩进来划分语句块，相同缩进数的语句在一起组成一个语句块。<br>￼</p>
 <p>6.enumerate() 详解<br>a.   enumerate 是 Python 内置函数，作用：遍历序列，同时拿到 索引 + 元素值<br>语法：<br>￼enumerate(可迭代对象, start&#x3D;0)<br>￼<br>• start：索引从几开始，默认 0<br>基础写法：<br>lst &#x3D; [“苹果”, “香蕉”, “橙子”]</p>
@@ -145,7 +146,7 @@
 </ol>
 <p>   • enumerate：直接同时拿到 索引 i 和 值 v，更方便<br>   lst &#x3D; [10,20  ,30]<br>   for i, v in enumerate(lst):<br>    print(i, v)<br>   ￼<br>   坑点：</p>
 <ol>
-<li>一定记住：左闭右开，取不到结束数字<br>  range(1,5) 只有 1,2,3,4，没有 5</li>
+<li>一定记住：左闭右开，取不到结束数字<br> range(1,5) 只有 1,2,3,4，没有 5</li>
 <li>range 只能放整数，不能写小数</li>
 <li>想要把 range 转成列表：list(range(1,5)) → [1,2,3,4]</li>
 </ol>
@@ -220,13 +221,15 @@
 <ol>
 <li>列表推导式 [ ] ✅ 最常用<br>格式：<br>[表达式 for 变量 in 迭代对象 if 条件]<br>￼<br>示例 1：生成 0~9 的平方<br>lst &#x3D; [i*i for i in range(10)]<br>print(lst)</li>
 </ol>
-<h1 id="0-1-4-9-16-25-36-49-64-81"><a href="#0-1-4-9-16-25-36-49-64-81" class="headerlink" title="[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]"></a>[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</h1><p>￼<br>等价普通 for：<br>lst &#x3D; []<br>for i in range(10):<br> lst.append(i*i)</p>
+<p>[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</p>
+<p>￼<br>等价普通 for：<br>lst &#x3D; []<br>for i in range(10):<br> lst.append(i*i)</p>
 <p>示例 2：加 if 过滤，只保留偶数<br>lst &#x3D; [i for i in range(10) if i % 2 &#x3D;&#x3D; 0]<br>print(lst) # [0,2,4,6,8]<br>￼<br>示例 3：双循环（嵌套）</p>
 <p>res &#x3D; [f”{x}-{y}” for x in [1,2] for y in [“a”,”b”]]<br>print(res) # [‘1-a’,’1-b’,’2-a’,’2-b’]<br>￼<br>￼</p>
 <ol start="2">
 <li>字典推导式 {key:value}<br>格式：<br>{key表达式 : value表达式 for 变量 in 迭代对象 if 条件}<br>￼<br>示例 1：数字：平方<br>d &#x3D; {i:i**2 for i in range(5)}<br>print(d)</li>
 </ol>
-<h1 id="0-0-1-1-2-4-3-9-4-16"><a href="#0-0-1-1-2-4-3-9-4-16" class="headerlink" title="{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}"></a>{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</h1><p>￼<br>示例 2：键值翻转（经常用）<br>old &#x3D; {“a”:1, “b”:2}<br>new_d &#x3D; {v:k for k,v in old.items()}<br>print(new_d) # {1: ‘a’, 2: ‘b’}<br>补充：￼.items() 方法（字典专属方法）<br>只属于 dict 字典，作用：把字典里每一组 (键key, 值value) 包装成元组，返回一个可迭代对象，专门用来同时遍历键和值。<br>配套一起记：<br>• .keys() → 只拿所有键<br>• .values() → 只拿所有值<br>• .items() → 键 + 值一起拿<br>⚠️ 如果原字典有重复 value，翻转后会丢失数据<br>示例 3：带条件过滤<br>d &#x3D; {i:i*10 for i in range(10) if i&gt;3}<br>print(d) # {4:40,5:50,6:60,7:70,8:80,9:90}<br>￼</p>
+<p>{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</p>
+<p>￼<br>示例 2：键值翻转（经常用）<br>old &#x3D; {“a”:1, “b”:2}<br>new_d &#x3D; {v:k for k,v in old.items()}<br>print(new_d) # {1: ‘a’, 2: ‘b’}<br>补充：￼.items() 方法（字典专属方法）<br>只属于 dict 字典，作用：把字典里每一组 (键key, 值value) 包装成元组，返回一个可迭代对象，专门用来同时遍历键和值。<br>配套一起记：<br>• .keys() → 只拿所有键<br>• .values() → 只拿所有值<br>• .items() → 键 + 值一起拿<br>⚠️ 如果原字典有重复 value，翻转后会丢失数据<br>示例 3：带条件过滤<br>d &#x3D; {i:i*10 for i in range(10) if i&gt;3}<br>print(d) # {4:40,5:50,6:60,7:70,8:80,9:90}<br>￼</p>
 <ol start="3">
 <li>集合推导式 { }<br>集合特点：自动去重、无序<br>格式：<br>{表达式 for 变量 in 迭代对象 if 条件}<br>￼<br>示例：<br>s &#x3D; {i%3 for i in range(10)}<br>print(s) # {0,1,2} 自动去重<br>￼<br>{0, 1, 2}<br>对比列表推导式，只是把 [] 换成 {}<br>lst &#x3D; [1,2,2,3,3,3]<br>res &#x3D; {x for x in lst}<br>print(res) # {1,2,3}<br>￼<br>{1, 2, 3}<br>￼</li>
 <li>元组推导式 ⚠️【重点坑】<br>没有真正的元组推导式！<br>如果你写 (表达式 for …)，得到的不是 tuple，是生成器 generator！<br>g &#x3D; (i for i in range(5))<br>print(g)  # &lt;generator object …&gt; 生成器，不是元组！<br>￼<br>想要得到元组，要套一层 tuple()<br>t &#x3D; tuple(i for i in range(5))<br>print(t) # (0,1,2,3,4)<br>￼<br>区别：<br>• 列表推导式：一次性生成全部数据，占内存<br>• 生成器：不一次性存全部，用到才算，省内存<br>￼</li>
@@ -245,7 +248,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmx1mqaqd000f808fhi17ebg9" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmx3cy1xo00080k8f1as0ay26" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -358,7 +361,7 @@
   <div class="outer">
     <div id="footer-info" class="inner">
       
-      &copy; 2026 wangxinyi137<br>
+      &copy; 2026 hahaha<br>
       Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
     </div>
   </div>
