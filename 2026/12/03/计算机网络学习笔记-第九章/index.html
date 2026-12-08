@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>计算机网络学习笔记-第九章 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Python 正则表达式：正则就是一套 “文字匹配模板”，用来在一大段文本里找符合规则的字符串，也可以替换、拆分文字 方括号 []：自选字符集合[abc]：匹配 a、b、c 其中任意一个[0-5]：0～5 的数字[a-z]：小写字母[A-Za-z]：大小写字母[^0-9]：在 [] 里开头写 ^ 代表取反：不是数字 数量限定（控制前面这个字符重复多少次）**：前面的东西，出现 0 次或者多次（可有">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机网络学习笔记-第九章">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="Python 正则表达式：正则就是一套 “文字匹配模板”，用来在一大段文本里找符合规则的字符串，也可以替换、拆分文字 方括号 []：自选字符集合[abc]：匹配 a、b、c 其中任意一个[0-5]：0～5 的数字[a-z]：小写字母[A-Za-z]：大小写字母[^0-9]：在 [] 里开头写 ^ 代表取反：不是数字 数量限定（控制前面这个字符重复多少次）**：前面的东西，出现 0 次或者多次（可有">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203093342319.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203091636111.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092016505.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092447846.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092913772.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203093130590.png">
+<meta property="article:published_time" content="2026-12-03T01:14:35.000Z">
+<meta property="article:modified_time" content="2026-12-08T13:51:10.439Z">
+<meta property="article:author" content="hahaha">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203093342319.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-计算机网络学习笔记-第九章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T01:14:35.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      计算机网络学习笔记-第九章
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>Python 正则表达式：正则就是一套 “文字匹配模板”，用来在一大段文本里找符合规则的字符串，也可以替换、拆分文字</p>
+<p>方括号 []：自选字符集合<br>[abc]：匹配 a、b、c 其中任意一个<br>[0-5]：0～5 的数字<br>[a-z]：小写字母<br>[A-Za-z]：大小写字母<br>[^0-9]：在 [] 里开头写 ^ 代表取反：不是数字</p>
+<p>数量限定（控制前面这个字符重复多少次）<br>**：前面的东西，出现 0 次或者多次（可有可无，随便多）<br>+：前面的东西，至少出现 1 次<br>?：前面的东西，出现 0 次或 1 次（可选）<br>{n}：正好 n 次<br>{n,}:至少 n 次<br>{n,m}:n～m 次<br>区分贪婪和非贪婪：<br>默认 .<em>、.+ 是贪婪：尽可能抓最长一段；<br>加问号变成 .</em>?、.+?，变成非贪婪：抓到第一个符合条件就停下</p>
+<p>r”内容”&#96; 代表：让 Python 不要处理里面的反斜杠，原样交给正则引擎</p>
+<p>正则里面这些符号有特殊含义：<br>. * + ? ( ) [ ] { } | \ ^ $<br>如果你就是想匹配这个字符本身，就要在正则里给它加 \ 转义。<br>例子：<br>• . 默认：匹配任意字符；. 才代表文字小数点<br>• ( 默认：开启分组；( 才代表字面左括号<br>• * 默认：量词；* 才代表星号文字</p>
+<p>不用 r”” 的情况下，要写两个反斜杠</p>
+<p>位置标记（不占用字符，只标记位置）</p>
+<ul>
+<li><code>^</code>：字符串<strong>开头</strong>（不在方括号里的时候）</li>
+<li><code>$</code>：字符串<strong>结尾</strong></li>
+<li><code>\b</code>：单词边界，单词和空格 &#x2F; 符号之间的位置</li>
+</ul>
+<p>A|B&#96;：A 或者 B，满足其中一个就行</p>
+<p>() 分组：</p>
+<ol>
+<li>把一部分正则打包，方便给数量符控制；</li>
+<li>提取这一小段匹配内容；</li>
+<li>后面可以用 <code>\1</code> 引用第一组</li>
+</ol>
+<p>re.search 不会直接给你字符串，返回一个匹配对象：<br>ret &#x3D; re.search(r”\d+”, “abc123def”)<br>if ret:<br>    print(ret.group())   # 拿到匹配到的完整内容<br>    print(ret.start())   # 起始下标<br>    print(ret.end())     # 结束下标<br>￼如果写了多个括号分组：ret.group(1) 获取第一组、group(2) 第二组。</p>
+<p>修饰符（flags）</p>
+<p>放在函数最后一个参数，用来改规则：</p>
+<ul>
+<li><code>re.I</code> &#x2F; <code>re.IGNORECASE</code>：忽略大小写</li>
+<li><code>re.S</code> &#x2F; <code>re.DOTALL</code>：让 <code>.</code> 可以匹配换行符（多行文本抓取常用）</li>
+<li><code>re.M</code> &#x2F; <code>re.MULTILINE</code>：让 <code>^</code> 和 <code>$</code> 按每一行的开头结尾生效</li>
+</ul>
+<p>a?&#96;：a 出现 0 或 1 次</p>
+<p>.*?&#96;：改成非贪婪匹配</p>
+<p>正则分组 ():</p>
+<p>一、基础作用 1：把多个字符当成一个整体，给量词控制<br>如果不加括号，量词只作用在它紧挨着的那一个字符。<br>import<br> re</p>
+<p>如果不加括号，量词只作用在它紧挨着的那一个字符</p>
+<p>print(re.findall(r”ab+”, “ab abbb a”))  # [‘ab’, ‘abbb’]</p>
+<p>加括号：(ab) 变成一个整体，+ 控制整个 ab</p>
+<p>print(re.findall(r”(ab)+”, “ab abab abbb”))  # [‘ab’, ‘ab’]<br>￼(ab)+ 的含义：ab 这个整体重复 1 次或多次，可以匹配 ab、abab、ababab</p>
+<p>基础作用 2：捕获分组（最常用）<br>() 默认是捕获分组：匹配成功之后，会单独保存括号里面匹配到的内容，后面可以拿出来。<br>配合 search<br>search 返回匹配对象，用 .group(n) 获取：<br>• .group() &#x2F; .group(0)：完整匹配到的全部内容<br>• .group(1)：第 1 个括号捕获的内容<br>• .group(2)：第 2 个括号捕获的内容<br>s &#x3D; “name:alice,age:20”<br>res &#x3D; re.search(r”name:(\w+),age:(\d+)”, s)<br>print(res.group(0))   # name:alice,age:20 完整匹配<br>print(res.group(1))   # alice 第一组<br>print(res.group(2))   # 20 第二组<br>￼<br>配合 findall<br>findall 规则：<br>• 没有分组：返回全部完整匹配字符串<br>• 有捕获分组：优先返回分组里面的内容<br>◦ 单个捕获分组：列表里面是每组捕获的字符串<br>◦ 多个捕获分组：列表里面是一个个元组，每个元组存放各组内容<br>￼<br>单个捕获分组</p>
+<p>print(re.findall(r”name:(\w+)”, “name:alice name:bob”))</p>
+<p>[‘alice’, ‘bob’]</p>
+<p>两个捕获分组</p>
+<p>print(re.findall(r”name:(\w+),age:(\d+)”, “name:alice,age:20 name:bob,age:18”))</p>
+<p>[(‘alice’, ‘20’), (‘bob’, ‘18’)]</p>
+<p>import re<br>s &#x3D; “cat dog cat dog”<br>res &#x3D; re.search(r”(\w+) (\w+) \1 \2”, s)<br>print(res.group())</p>
+<p>输出：cat dog cat dog</p>
+<p>print(res.group(1), res.group(2))</p>
+<p>输出：cat dog</p>
+<p>详细解析：</p>
+<p> (\w+)  ①：第 1 捕获分组， \w+  匹配连续单词字符，这里抓到  cat </p>
+<ul>
+<li>空格：字面空格</li>
+<li>(\w+)  ②：第 2 捕获分组，抓到  dog </li>
+<li>空格</li>
+<li>\1 ：反向引用，代表【第 1 分组之前抓到的原文】→  cat </li>
+<li>空格</li>
+<li>\2 ：反向引用，代表【第 2 分组之前抓到的原文】→  dog</li>
+</ul>
+<p>所以整条正则要求的结构就是：<br> 【单词1】 【单词2】 【和单词1一模一样】 【和单词2一模一样】 </p>
+<p>在字符串  cat dog cat dog  里刚好满足。</p>
+<p>两个 group 的区别</p>
+<ul>
+<li>res.group() ：完整匹配到的全部内容 →  cat dog cat dog </li>
+<li>res.group(1) ：只拿第 1 个括号捕获的内容 →  cat </li>
+<li>res.group(2) ：只拿第 2 个括号捕获的内容 →  dog</li>
+</ul>
+<p>分组嵌套：</p>
+<p>分组可以嵌套，编号规则：<strong>按左括号出现的先后顺序编号</strong></p>
+<p>re.match() </p>
+<p>一句话：<br> re.match(pattern, string)  只从字符串的开头位置尝试匹配，开头不满足直接匹配失败，不会往后搜。<br>对比： re.search()  是在整个字符串里面到处找，找到第一个符合的就返回。</p>
+<p>基础语法：</p>
+<p>import re<br>res &#x3D; re.match(正则, 待匹配字符串)</p>
+<ul>
+<li>匹配成功：返回匹配对象，可以用  .group()  拿结果</li>
+<li>匹配失败：得到  None ，直接  .group()  会报错</li>
+</ul>
+<p>例子1：</p>
+<p>import re<br>s &#x3D; “hello world”<br>res &#x3D; re.match(r”hello”, s)<br>print(res.group())   # hello，开头就是 hello，匹配成功</p>
+<p>res &#x3D; re.match(r”world”, s)<br>print(res)  # None！world 在后面，不在开头，match 不往后找</p>
+<p>例子2 带分组</p>
+<p>import re<br>s &#x3D; “cat dog”<br>res &#x3D; re.match(r”(\w+) (\w+)”, s)<br>print(res.group())    # cat dog<br>print(res.group(1))   # cat<br>print(res.group(2))   # dog</p>
+<p>例子3 </p>
+<p>s &#x3D; “abc123”<br>res &#x3D; re.match(r”123”, s)<br>print(res) # None</p>
+<p> 123  在中间， match  不扫描后面。</p>
+<p>注意：match  适合校验：比如字符串必须以指定内容开头（校验协议、手机号前缀等）</p>
+<p>re.search：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">re.search(pattern, string, flags=0)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>pattern</code>：正则模板，推荐 <code>r&quot;&quot;</code> 原始字符串</li>
+<li><code>string</code>：要被搜索的文本</li>
+<li><code>flags</code>：修饰符，可选（<code>re.I</code>、<code>re.S</code> 等）</li>
+</ul>
+<p>返回值判断（非常重要）</p>
+<ul>
+<li>匹配成功 → <code>re.Match</code> 对象</li>
+<li>匹配失败 → <code>None</code></li>
+<li><code>None</code> 在 if 判断里是假，所以一定要判空，直接 <code>.group()</code> 会报错</li>
+</ul>
+<p>示例：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">import re</span><br><span class="line">text = &quot;hello 123 world 456&quot;</span><br><span class="line">m = re.search(r&quot;\d+&quot;, text)</span><br><span class="line">if m:</span><br><span class="line">    print(&quot;匹配到了&quot;)</span><br><span class="line">else:</span><br><span class="line">    print(&quot;没有匹配&quot;)</span><br></pre></td></tr></table></figure>
+
+<p>拿内容、位置：</p>
+<ul>
+<li><code>m.group()</code> &#x2F; <code>m.group(0)</code>：完整匹配到的全部文本</li>
+<li><code>m.group(1)</code>：第 1 个捕获分组内容，<code>group(2)</code> 第二个分组</li>
+<li><code>m.start()</code>：匹配片段起始下标</li>
+<li><code>m.end()</code>：匹配片段结束下标</li>
+<li><code>m.span()</code>：返回 <code>(start, end)</code> 元组</li>
+</ul>
+<p>典型场景：</p>
+<p>适合：只想确认 “有没有”、提取<strong>第一个符合条件</strong>的片段，同时需要拿到分组、位置信息。</p>
+<p>re.sub 的作用：用正则找到匹配内容，替换成别的内容<br>语法：re.sub(pattern, repl, string, count&#x3D;0, flags&#x3D;0)<br>• pattern：正则模板<br>• repl：替换后的内容（可以是字符串，也可以是函数）<br>• string：原始文本<br>• count：最多替换多少次，默认 0 &#x3D; 全部替换<br>• flags：修饰符</p>
+<p>例子一：把所有匹配到的内容换成固定字符串。</p>
+<p>import re</p>
+<p>s &#x3D; “苹果 香蕉 苹果 橙子”<br>res &#x3D; re.sub(r”苹果”, “西瓜”, s)<br>print(res)<br>输出：<br>西瓜 香蕉 西瓜 橙子</p>
+<p>例子二：一次性把多个符号都换成同一个东西。 例：把逗号、分号全部换成空格</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;a,b;c,d&quot;</span><br><span class="line">res = re.sub(r&quot;[,;]&quot;, &quot; &quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a b c d</span><br></pre></td></tr></table></figure>
+
+
+
+<p>例子三：调换日期顺序</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;2026-12-04&quot;</span><br><span class="line">res = re.sub(r&quot;(\d&#123;4&#125;)-(\d&#123;2&#125;)-(\d&#123;2&#125;)&quot;, r&quot;\2/\3/\1&quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
+
+<p>先看正则里三个分组：</p>
+<ul>
+<li><code>(\d&#123;4&#125;)</code> → 分组 1：<code>2026</code>（年）</li>
+<li><code>(\d&#123;2&#125;)</code> → 分组 2：<code>12</code>（月）</li>
+<li><code>(\d&#123;2&#125;)</code> → 分组 3：<code>04</code>（日）</li>
+</ul>
+<p>替换模板：<code>r&quot;\2/\3/\1&quot;</code></p>
+<ul>
+<li><code>\2</code> → 月</li>
+<li><code>\3</code> → 日</li>
+<li><code>\1</code> → 年</li>
+</ul>
+<p>拼在一起就是：<code>12/04/2026</code>。</p>
+<p>相当于把抓到的几段内容，<strong>重新排列顺序</strong>。</p>
+<p>注意：在很多场景下 <code>\1</code> 会被 Python 字符串提前解析，不一定能正常传给正则替换引擎。 两边都加上 <code>r&quot;&quot;</code>，反斜杠原样保留，交给 <code>re.sub</code> 识别成分组引用，更稳妥</p>
+<ul>
+<li><code>re.search</code>：<strong>任意位置，找到第一个就停</strong></li>
+<li><code>re.match</code>：只从字符串最开头匹配，开头不满足直接 <code>None</code></li>
+<li><code>re.findall</code>：全文全部匹配，返回列表，不返回 Match 对象</li>
+</ul>
+<p><code>search</code> 返回 Match 对象，<code>findall</code> 返回列表，行为不一样</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203093342319.png" alt="image-20261203093342319" style="zoom:50%;" />
+
+
+
+
+
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203091636111.png" alt="image-20261203091636111" style="zoom:25%;" />
+
+
+
+
+
+
+
+<p>两种写法结果一样但是第二种明显更简洁</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092016505.png" alt="image-20261203092016505" style="zoom:25%;" />
+
+<p>空格也在&#x2F;D里面所以yuan空格后遇到数字再停下</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092447846.png" alt="image-20261203092447846" style="zoom:25%;" />
+
+<p>出现两个cat，但是我们只想要完整单词cat所以就要用&#x2F;b</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092913772.png" alt="image-20261203092913772" style="zoom:25%;" />
+
+<p>他把边界是数字字母的淘汰，但是它包含空格</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203093130590.png" alt="image-20261203093130590" style="zoom:25%;" />
+
+<p>前后都加边界</p>
+<p>练习;</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">text = &quot;hi hihi, hi!&quot;</span><br><span class="line">res = re.findall(r&quot;\bhi\b&quot;, text)</span><br><span class="line">print(res) # [&#x27;hi&#x27;, &#x27;hi&#x27;]</span><br></pre></td></tr></table></figure>
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" data-id="cmxerdar7000kj08f358q26ps" data-title="计算机网络学习笔记-第九章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          计算机网络学习笔记-第八章
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">计算机网络学习笔记-第7章</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 hahaha<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

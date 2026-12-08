@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>mysql.1 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="SQL语言：       相关术语：       创建数据库： 语法：CREATE DATABASE 数据库名 DEFAULT CHARACTER SET 字符编码;  DEFAULT CHARACTER SET 翻译：默认字符集。 意思是：这个数据库里面新建表的时候，如果没有单独指定编码，就自动用这里设置的编码。 utf8（字符编码） 字符编码就是一套规则：把文字、符号翻译成 MySQL 能保存">
+<meta property="og:type" content="article">
+<meta property="og:title" content="mysql.1">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="SQL语言：       相关术语：       创建数据库： 语法：CREATE DATABASE 数据库名 DEFAULT CHARACTER SET 字符编码;  DEFAULT CHARACTER SET 翻译：默认字符集。 意思是：这个数据库里面新建表的时候，如果没有单独指定编码，就自动用这里设置的编码。 utf8（字符编码） 字符编码就是一套规则：把文字、符号翻译成 MySQL 能保存">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206094035668.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206094141202.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206094209627.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206152053360.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206103010144.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206103504994.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206103809686.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206105859839.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206110054791.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206110202918.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206110249702.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206110321878.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206111514233.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206112131688.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206112242610.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206112719439.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206153619572.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206153822353.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206153939933.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206154851601.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206155131484.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206155202503.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206160526613.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206161709204.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206165621163.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206171808507.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206172732743.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206173040294.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206173213368.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207095100166.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207095708274.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207095734690.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207100017576.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207101250031.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207101420234.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207101453913.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207102119331.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207102245107.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207110015262.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207105944537.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207110542119.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207110813052.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207162310708.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207162654832.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207163004702.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207163758720.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207163647921.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207164150540.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207171329428.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207171218717.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207171621839.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207171833044.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207172300968.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261207172519897.png">
+<meta property="article:published_time" content="2026-12-05T12:14:31.000Z">
+<meta property="article:modified_time" content="2026-12-08T13:51:10.516Z">
+<meta property="article:author" content="hahaha">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/05/mysql-1/image-20261206094035668.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-mysql-1" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/mysql-1/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T12:14:31.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      mysql.1
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>SQL语言：</p>
+<img src="/2026/12/05/mysql-1/image-20261206094035668.png" alt="image-20261206094035668" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206094141202.png" alt="image-20261206094141202" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206094209627.png" alt="image-20261206094209627" style="zoom:25%;" />
+
+<p>相关术语：</p>
+<img src="/2026/12/05/mysql-1/image-20261206152053360.png" alt="image-20261206152053360" style="zoom:25%;" />
+
+
+
+
+
+<p>创建数据库：</p>
+<p>语法：CREATE DATABASE 数据库名 DEFAULT CHARACTER SET 字符编码;</p>
+<ol>
+<li><strong><code>DEFAULT CHARACTER SET</code></strong> 翻译：<strong>默认字符集</strong>。 意思是：这个数据库里面新建表的时候，如果没有单独指定编码，就自动用这里设置的编码。</li>
+<li><strong><code>utf8</code>（字符编码）</strong> 字符编码就是一套规则：把文字、符号翻译成 MySQL 能保存的二进制。<code>utf8</code> 就是一种支持多国文字的编码，用来存中文。</li>
+<li>注意：MySQL 的 utf8 不是真正完整的 UTF‑8，它最多 3 字节，不能存 emoji（表情）和一些生僻字；<br>完整版本叫 utf8mb4</li>
+</ol>
+<p>实战：</p>
+<p>错误：不加；  <img src="/2026/12/05/mysql-1/image-20261206103010144.png" alt="image-20261206103010144" style="zoom:25%;" /></p>
+<p>删除数据库：</p>
+<img src="/2026/12/05/mysql-1/image-20261206103504994.png" alt="image-20261206103504994" style="zoom:25%;" />
+
+<p>选择数据库：<strong>选择数据库（切换数据库）</strong>，就是告诉 MySQL：我接下来写的表操作、查询，默认都在这个库里执行</p>
+<img src="/2026/12/05/mysql-1/image-20261206103809686.png" alt="image-20261206103809686" style="zoom:25%;" />
+
+<p>mysql数据类型：</p>
+<ul>
+<li><code>tinyint</code>：<strong>1 字节</strong> → 能用这 8 个 0&#x2F;1 组合，表达从 -128 到 127 的数</li>
+<li><code>smallint</code>：<strong>2 字节</strong> → 两倍的空间，能表示更大范围数字</li>
+<li><code>int</code>：4 字节，<code>bigint</code>：8 字节</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206105859839.png" alt="image-20261206105859839" style="zoom:25%;" />
+
+<p>&#96;</p>
+<table>
+<thead>
+<tr>
+<th align="left">类型</th>
+<th align="left">字节</th>
+<th align="left">有符号范围</th>
+<th align="left">无符号范围</th>
+<th align="left">使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>TINYINT</code></td>
+<td align="left">1</td>
+<td align="left">-128～127</td>
+<td align="left">0～255</td>
+<td align="left">状态标记、性别、开关、少量分类（启用 &#x2F; 禁用、类型码），<strong>一般不做主 id</strong><a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/refman/8.4/en/integer-types.html?f_link_type=f_linkinlinenote&flow_extra=eyJkb2NfcG9zaXRpb24iOjAsImRvY19pZCI6ImM1YjViMzQzZDUxMGU5OGYtODY0ZGRhZmM3YjdmODIzMCIsImlubGluZV9kaXNwbGF5X3Bvc2l0aW9uIjowfQ==">MySQL</a></td>
+</tr>
+<tr>
+<td align="left"><code>SMALLINT</code></td>
+<td align="left">2</td>
+<td align="left">-32768～32767</td>
+<td align="left">0～65535</td>
+<td align="left">数量不多的分类表、年份、小序号；很少做主自增 id</td>
+</tr>
+<tr>
+<td align="left"><code>MEDIUMINT</code></td>
+<td align="left">3</td>
+<td align="left">-8388608～8388607</td>
+<td align="left">0～16777215</td>
+<td align="left">中等规模编号，课堂练习偶尔会见到，现实用得少</td>
+</tr>
+<tr>
+<td align="left"><code>INT</code>（INTEGER）</td>
+<td align="left">4</td>
+<td align="left">-2147483648～2147483647</td>
+<td align="left">0～4294967295</td>
+<td align="left"><strong>学习、普通业务最常用主键 id</strong>；预估行数不会超过 42 亿时够用</td>
+</tr>
+<tr>
+<td align="left"><code>BIGINT</code></td>
+<td align="left">8</td>
+<td align="left">-9223372036854775808～9223372036854775807</td>
+<td align="left">0～18446744073709551615</td>
+<td align="left">数据量大、会持续增长的表；现在很多新项目主键直接选它，避免 id 溢出</td>
+</tr>
+</tbody></table>
+<p>int(3) zerofill<code>存数字</code>2<code>，查询出来展示成 </code>002<code>。 但是！照样可以存 </code>1234<code>，它不会因为写了 </code>(3)&#96; 就只能存 3 位</p>
+<ol>
+<li><code>CHAR(n)</code> 固定长度</li>
+</ol>
+<p>定义：最多存 <code>n</code> 个字符。<strong>不管你实际写几个字，它都占 n 对应的固定空间。</strong></p>
+<p>例子：<code>char(6)</code></p>
+<ul>
+<li>存 <code>hi</code>（2 个字符）：数据库依然分配好 6 个字符位置，后面补齐空格。</li>
+<li>好处：读取速度快；缺点：浪费空间。</li>
+<li>适合：长度基本固定的数据，比如身份证号、性别、手机号。</li>
+</ul>
+<ol start="2">
+<li>可变长度（varchar、各种 text）</li>
+</ol>
+<p><strong>占多少空间 ≈ 你实际写了多少字符，不会预先占满全部上限。</strong></p>
+<p>例子：<code>varchar(20)</code></p>
+<ul>
+<li>存 <code>hi</code>：只占用少量空间 + 一点点长度标记，不会直接占用 20 字符的位置。</li>
+<li>上限只是规定：最多不能超过这个数，不是一定要占满。</li>
+<li>适合：长短不确定的内容，姓名、简介、文章</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206110054791.png" alt="image-20261206110054791" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110202918.png" alt="image-20261206110202918" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110249702.png" alt="image-20261206110249702" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110321878.png" alt="image-20261206110321878" style="zoom:25%;" />
+
+<p><code>BLOB</code> 是原始二进制，它不是文字，不需要字符集，数据库不会去翻译它。</p>
+<p>创建表：</p>
+<img src="/2026/12/05/mysql-1/image-20261206111514233.png" alt="image-20261206111514233" style="zoom:25%;" />
+
+<p>删除表：drop table 表名</p>
+<p>修改表：</p>
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206112131688.png" alt="image-20261206112131688" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206112242610.png" alt="image-20261206112242610" style="zoom:25%;" />
+
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206112719439.png" alt="image-20261206112719439" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153619572.png" alt="image-20261206153619572" style="zoom:25%;" />
+
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153822353.png" alt="image-20261206153822353" style="zoom:25%;" />
+
+<ol start="5">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153939933.png" alt="image-20261206153939933" style="zoom:25%;" />
+
+<ol start="6">
+<li></li>
+</ol>
+<p>mysql中的约束：</p>
+<img src="/2026/12/05/mysql-1/image-20261206154851601.png" alt="image-20261206154851601" style="zoom:25%;" />
+
+<ol>
+<li><strong>主键约束 PRIMARY KEY</strong> 规矩：这个格子<strong>不能空、不能重复</strong>。 好比学号，每个人只有唯一学号，不能为空，用来单独确定这一条学生信息。</li>
+<li><strong>外键约束 FOREIGN KEY</strong> 规矩：这一列的值，必须在另一张表的主键里面存在，可以为空、可以重复。 比如 “班级编号”，学生表里的班级号，一定要在班级表里面有对应的班级；保证两张表数据对上，也就是参照完整性。</li>
+<li><strong>唯一性约束 UNIQUE</strong> 规矩：这一列不能出现重复值，但是<strong>可以是空</strong>。 比如身份证号，要求不重复；和主键区别：主键同时要求非空，unique 允许空，一张表也可以有多个 unique。</li>
+<li><strong>非空约束 NOT NULL</strong> 规矩：这一列<strong>不许留空</strong>，但是内容可以重复。 比如学生姓名，要求必须填上名字，大家名字可以重名，但是不能空着不写。</li>
+<li><strong>检查约束 CHECK</strong> 规矩：自己写条件，数据必须符合条件。 比如年龄 <code>age &gt; 0</code>，不能填负数。 补充：新版本 MySQL 已经支持 check，老版本不生效</li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206155131484.png" alt="image-20261206155131484" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206155202503.png" alt="image-20261206155202503" style="zoom:25%;" />
+
+<p>单一主键：只靠 1 列就能唯一确定一行<br>• 联合主键：单独一列可以重复，要好几列合在一起，整体不能重复<br>① 单一主键<br>例子：学生表，用学号当主键。<br>学号这一列，不能空、不能重复。<br>只要两条记录学号一样 → 违规。<br>就像身份证号，一个号只能对应一个人。</p>
+<p>② 联合主键（复合主键）</p>
+<p>例子：选课表（学生选课程） 用 <code>学号 + 课程号</code> 一起作为主键。 规则：</p>
+<ul>
+<li>同一个学生，可以选多门课 → 学号单独可以重复</li>
+<li>同一门课，可以被很多学生选 → 课程号单独也可以重复</li>
+<li>但是：<strong>同一个学生不能重复选同一门课</strong>。也就是学号、课程号全都一样，才违规。</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206160526613.png" alt="image-20261206160526613" style="zoom:50%;" />
+
+<p>要添加联合主键约束是在列名后加逗号列名</p>
+<img src="/2026/12/05/mysql-1/image-20261206161709204.png" alt="image-20261206161709204" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206165621163.png" alt="image-20261206165621163" style="zoom:25%;" />
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206171808507.png" alt="image-20261206171808507" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206172732743.png" alt="image-20261206172732743" style="zoom:25%;" />
+
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206173040294.png" alt="image-20261206173040294" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206173213368.png" alt="image-20261206173213368" style="zoom:25%;" />
+
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095100166.png" alt="image-20261207095100166" style="zoom:25%;" />
+
+<table>
+<thead>
+<tr>
+<th>约束类型</th>
+<th>命名示例</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主键</td>
+<td>一般直接叫 PRIMARY，很少自定义</td>
+<td>主键</td>
+</tr>
+<tr>
+<td>唯一约束</td>
+<td><code>uk_字段名</code></td>
+<td>uk &#x3D; unique key</td>
+</tr>
+<tr>
+<td>外键</td>
+<td><code>fk_表名_关联表</code></td>
+<td>fk &#x3D; foreign key</td>
+</tr>
+<tr>
+<td>检查约束</td>
+<td><code>ck_字段名</code></td>
+<td>ck &#x3D; check</td>
+</tr>
+</tbody></table>
+<p>. 区分两个容易混的东西</p>
+<ul>
+<li><strong>字段名</strong>：<code>id</code>、<code>name</code>，列的名字</li>
+<li><strong>约束名</strong>：给 “规则” 起的名字，这个规则作用在字段上</li>
+</ul>
+<ol start="5">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095708274.png" alt="image-20261207095708274" style="zoom:25%;" />
+
+<ol start="6">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095734690.png" alt="image-20261207095734690" style="zoom:25%;" />
+
+<ol start="7">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207100017576.png" alt="image-20261207100017576" style="zoom:25%;" />
+
+
+
+
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207101250031.png" alt="image-20261207101250031" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207101420234.png" alt="image-20261207101420234" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207101453913.png" alt="image-20261207101453913" style="zoom:25%;" />
+
+
+
+<p>疑惑：常量插入中如果只插入一个列的新值，在同一行的其他列中是空吗</p>
+<p>答：如果字段是 自增主键：自动生成编号，不为空<br>2. 如果字段设置了 DEFAULT 默认值：填入默认值<br>3. 如果字段允许 NULL、没有默认值：结果是 NULL<br>4. 如果字段写了 NOT NULL、没有默认值、不是自增：直接报错，插入失败</p>
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207102119331.png" alt="image-20261207102119331" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207102245107.png" alt="image-20261207102245107" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207110015262.png" alt="image-20261207110015262" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207105944537.png" alt="image-20261207105944537" style="zoom:25%;" />
+
+<p>UPDATE 表名：指定要修改哪一张表<br>• SET：后面写要改成什么值，可以同时改多个字段，逗号隔开</p>
+<p><code>WHERE 条件</code>：筛选出<strong>哪一行 &#x2F; 哪些行</strong>要修改</p>
+<p>例子解析：表：emp3<br>• 修改内容：address 字段的值改为 BeiJing<br>• 范围：只修改 emp_id &#x3D; 1 的那一行</p>
+<p>注意：</p>
+<ul>
+<li><p><code>WHERE</code> 条件一般用主键、唯一字段，精准锁定一行；</p>
+</li>
+<li><p>可以同时修改多列：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">update emp3 set address=&#x27;Beijing&#x27;, name=&#x27;张三&#x27; where emp_id=1;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207110542119.png" alt="image-20261207110542119" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207110813052.png" alt="image-20261207110813052" style="zoom:25%;" />
+
+<p>注意：清空表后，只是表中的内容没了，但是表还存在</p>
+<img src="/2026/12/05/mysql-1/image-20261207162310708.png" alt="image-20261207162310708" style="zoom:25%;" />
+
+
+
+
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207162654832.png" alt="image-20261207162654832" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163004702.png" alt="image-20261207163004702" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163758720.png" alt="image-20261207163758720" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163647921.png" alt="image-20261207163647921" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207164150540.png" alt="image-20261207164150540" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207171329428.png" alt="image-20261207171329428" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171218717.png" alt="image-20261207171218717" style="zoom:33%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171621839.png" alt="image-20261207171621839" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171833044.png" alt="image-20261207171833044" style="zoom:50%;" />
+
+<p><img src="/2026/12/05/mysql-1/image-20261207172300968.png" alt="image-20261207172300968"></p>
+<img src="/2026/12/05/mysql-1/image-20261207172519897.png" alt="image-20261207172519897" style="zoom:50%;" />
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxerdaqx0000j08fg4y35788" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          SQL注入1.
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">计算机学习第11章</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 hahaha<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

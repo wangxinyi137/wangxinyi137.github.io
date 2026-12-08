@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>计算机网络学习第十章 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="执行脚本文件的三种方法：     写相对路径绝对路径都可以           多命令处理：       变量的增删改查：   自定义的只读变量：变量设置值后不可以更改 语法： 例子;   父子shell环境;有两个shell脚本A.sh和B.sh，如果在A.sh脚本文件中执行了B.sh脚本文件那么A.sh就是父shell环境，B.sh就是子shell环境     读取不到局部变量：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机网络学习第十章">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="执行脚本文件的三种方法：     写相对路径绝对路径都可以           多命令处理：       变量的增删改查：   自定义的只读变量：变量设置值后不可以更改 语法： 例子;   父子shell环境;有两个shell脚本A.sh和B.sh，如果在A.sh脚本文件中执行了B.sh脚本文件那么A.sh就是父shell环境，B.sh就是子shell环境     读取不到局部变量：">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203214058890.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203214136287.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203215812113.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203215944038.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203220128588.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203220427049.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203220746254.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203221619569.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203221410699.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203222846147.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203223308135.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204091745162.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204091550709.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094006876.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094209191.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094310753.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094450573.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094517317.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204094804653.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261204095007193.png">
+<meta property="article:published_time" content="2026-12-03T13:37:19.000Z">
+<meta property="article:modified_time" content="2026-12-08T13:51:10.479Z">
+<meta property="article:author" content="hahaha">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/image-20261203214058890.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-计算机网络学习第十章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T13:37:19.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      计算机网络学习第十章
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <img src="/2026/12/03/计算机网络学习第十章/image-20261203214058890.png" alt="image-20261203214058890" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203214136287.png" alt="image-20261203214136287" style="zoom:25%;" />
+
+<p>执行脚本文件的三种方法：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203215812113.png" alt="image-20261203215812113" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203215944038.png" alt="image-20261203215944038" style="zoom:25%;" />
+
+<p>写相对路径绝对路径都可以</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220128588.png" alt="image-20261203220128588" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220427049.png" alt="image-20261203220427049" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220746254.png" alt="image-20261203220746254" style="zoom:33%;" />
+
+
+
+<p>多命令处理：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203221619569.png" alt="image-20261203221619569" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203221410699.png" alt="image-20261203221410699" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203222846147.png" alt="image-20261203222846147" style="zoom:25%;" />
+
+<p>变量的增删改查：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203223308135.png" alt="image-20261203223308135" style="zoom:25%;" />
+
+<p>自定义的只读变量：变量设置值后不可以更改</p>
+<p>语法：<img src="/2026/12/03/计算机网络学习第十章/image-20261204091745162.png" alt="image-20261204091745162" style="zoom:25%;" /></p>
+<p>例子;</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204091550709.png" alt="image-20261204091550709" style="zoom:25%;" />
+
+<p>父子shell环境;有两个shell脚本A.sh和B.sh，如果在A.sh脚本文件中执行了B.sh脚本文件那么A.sh就是父shell环境，B.sh就是子shell环境</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094006876.png" alt="image-20261204094006876" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094209191.png" alt="image-20261204094209191" style="zoom:25%;" />
+
+<p>读取不到局部变量：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094310753.png" alt="image-20261204094310753" style="zoom:25%;" />
+
+<p>必须设为全局变量才能被读到</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094450573.png" alt="image-20261204094450573" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094517317.png" alt="image-20261204094517317" style="zoom:25%;" />
+
+<p>但是这个全局变量只能在demo2.sh和demo3.sh中使用</p>
+<p>即:在哪里设置的就在那里用设为父子了则在这两个中都能用</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094804653.png" alt="image-20261204094804653" style="zoom:25%;" />
+
+<p>小结;<img src="/2026/12/03/计算机网络学习第十章/image-20261204095007193.png" alt="image-20261204095007193" style="zoom:50%;" /></p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxerdar5000cj08fh8hq6bvj" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          计算机学习第11章
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/03/day9/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">day9</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 hahaha<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

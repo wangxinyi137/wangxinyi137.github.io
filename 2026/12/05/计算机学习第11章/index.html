@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>计算机学习第11章 | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="爬虫学习：通过编写程序来获取到互联网上的资源 需求：用程序模拟浏览器，输入一个网址，从该网址中获取到内容和资源 例子1：打开网址 #从网址有关的库中找到request相关的库，request里有一个urlopen 打开一个网址得到一个相应 得到的响应不知有网址还有其他像响应头等等而我们只是想要内容主体，用resp.read()来获取内容主体 但是我们还要把字节转化成字符串用decode具体解码成什">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机学习第11章">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="爬虫学习：通过编写程序来获取到互联网上的资源 需求：用程序模拟浏览器，输入一个网址，从该网址中获取到内容和资源 例子1：打开网址 #从网址有关的库中找到request相关的库，request里有一个urlopen 打开一个网址得到一个相应 得到的响应不知有网址还有其他像响应头等等而我们只是想要内容主体，用resp.read()来获取内容主体 但是我们还要把字节转化成字符串用decode具体解码成什">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205095758653.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205095849342.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205100001024.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205100140704.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205100218860.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205104731475.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205105209239.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205105354282.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205110741545.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205110828819.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205112130911.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205142934511.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205151244498.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205153629032.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205154556605.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205155843333.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205100001024.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205162641483.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205162532654.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205163359957.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205164031117.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205164819839.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205193131280.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205193346111.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205171736277.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205171939226.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205191215642.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205191737324.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205191808715.png">
+<meta property="article:published_time" content="2026-12-05T01:27:41.000Z">
+<meta property="article:modified_time" content="2026-12-08T13:51:10.495Z">
+<meta property="article:author" content="hahaha">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205095758653.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-计算机学习第11章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T01:27:41.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      计算机学习第11章
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>爬虫学习：通过编写程序来获取到互联网上的资源</p>
+<p>需求：用程序模拟浏览器，输入一个网址，从该网址中获取到内容和资源</p>
+<p>例子1：打开网址</p>
+<p>#从网址有关的库中找到request相关的库，request里有一个urlopen</p>
+<p>打开一个网址得到一个相应</p>
+<p>得到的响应不知有网址还有其他像响应头等等而我们只是想要内容主体，用resp.read()来获取内容主体</p>
+<p>但是我们还要把字节转化成字符串用decode具体解码成什么要看这串字节</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205095758653.png" alt="image-20261205095758653" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205095849342.png" alt="image-20261205095849342" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205100001024.png" alt="image-20261205100001024" style="zoom:25%;" />
+
+<p>想得到更简洁明了的信息将解码后的内容保存如上</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100140704.png" alt="image-20261205100140704" style="zoom:25%;" />
+
+<p>得到百度页面</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100218860.png" alt="image-20261205100218860" style="zoom:25%;" />
+
+
+
+
+
+<p>对比两种不同打开百度的方式</p>
+<p>这个网页的本质其实就是我们保存后的那串字符串</p>
+<p>浏览器收索的本质：我们输入网址后，浏览器返回其源代码，之后浏览器后台将这串源代码运行后得到我们的页面</p>
+<ol>
+<li><strong><code>from urllib.request import urlopen</code></strong><code>urllib.request</code> 是 Python 内置、不需要额外 pip 安装的网络请求模块；<code>urlopen</code> 是用来发起简单网络请求、拿到服务器响应的函数<a target="_blank" rel="noopener" href="https://docs.python.org/zh-cn/3.13/library/urllib.request.html?f_link_type=f_linkinlinenote&flow_extra=eyJpbmxpbmVfZGlzcGxheV9wb3NpdGlvbiI6MCwiZG9jX3Bvc2l0aW9uIjowLCJkb2NfaWQiOiJiZTM5MTc4M2IzZDRjZTJhLTE0NjQ0MmYyZTc2YWMzZmQifQ==">Python</a>。</li>
+<li><strong><code>url = &quot;http://www.baidu.com&quot;</code></strong> 定义目标网址。 补充：现在百度会自动把 <code>http</code> 重定向到 <code>https</code>，<code>urlopen</code> 默认可以跟随重定向，但网络环境、证书问题有可能报错。</li>
+<li><strong><code>resp = urlopen(url)</code></strong> 向这个 url 发起 GET 请求，返回一个响应对象 <code>resp</code>。这个对象包含服务器返回的原始二进制数据、响应头、状态信息等。</li>
+<li><code>with open(&quot;mybaidu.html&quot;, mode=&quot;w&quot;) as f:</code><ul>
+<li><code>with open(...)</code>：上下文管理器，自动帮你关闭文件，不用手动写 <code>f.close()</code>，不容易资源泄漏。</li>
+<li><code>&quot;mybaidu.html&quot;</code>：生成的文件名，保存在代码运行的当前文件夹。</li>
+<li><code>mode=&quot;w&quot;</code>：<strong>写模式</strong>，文件不存在就新建；文件已经存在就清空原有内容再写入。</li>
+<li><code>as f</code>：把文件句柄命名为 <code>f</code>。</li>
+</ul>
+</li>
+<li><code>f.write(resp.read().decode(&quot;utf-8&quot;))</code><ul>
+<li><code>resp.read()</code>：一次性读取响应里全部内容，返回 <code>bytes</code> 字节串（网络传输都是二进制）<a target="_blank" rel="noopener" href="https://docs.python.org/3.14/library/urllib.request.html?f_link_type=f_linkinlinenote&flow_extra=eyJpbmxpbmVfZGlzcGxheV9wb3NpdGlvbiI6MCwiZG9jX3Bvc2l0aW9uIjowLCJkb2NfaWQiOiJmZGJjM2RkNGJkZjYyOGVjLTE1ZjQ3MGM0ZmExZmVjMWIifQ==">Python</a>。</li>
+<li><code>.decode(&quot;utf-8&quot;)</code>：把二进制字节按照 utf-8 解码成 Python 字符串。</li>
+<li><code>f.write(字符串)</code>：把解码后的网页源代码写入 <code>mybaidu.html</code>。</li>
+</ul>
+</li>
+</ol>
+<img src="/2026/12/05/计算机学习第11章/image-20261205104731475.png" alt="image-20261205104731475" style="zoom:50%;" />
+
+
+
+
+
+<p>普通网站正常请求思路：</p>
+<p><img src="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205105209239.png" alt="image-20261205105209239"></p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205105354282.png" alt="image-20261205105354282" style="zoom:25%;" />
+
+<p>客户端渲染：</p>
+<p>服务器端渲染：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205110741545.png" alt="image-20261205110741545" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205110828819.png" alt="image-20261205110828819" style="zoom:25%;" />
+
+<p>HTTP协议：</p>
+<p>html是超文本标记语言</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205112130911.png" alt="image-20261205112130911" style="zoom:25%;" />
+
+<ol>
+<li>GET<br>• 作用：获取数据（查）<br>• 特点：<br>◦ 参数拼在 URL 地址后面（?name&#x3D;xxx&amp;age&#x3D;18）<br>◦ 一般没有请求体<br>◦ 可以被缓存、浏览器历史会记录这条地址<br>◦ 适合查询、打开网页，就是你刚才爬百度用的方式<br>• 例子：在百度搜索，搜索词就拼在网址上<br>注意：不是绝对不能带请求体，规范上 GET 不建议放请求体。</li>
+<li>POST<br>• 作用：提交数据（增）<br>• 特点：<br>◦ 数据放在【请求体】里面，不在网址上<br>◦ 不会默认缓存，地址栏看不到提交内容<br>◦ 常用于登录、发评论、上传表单、提交接口<br>• 例子：登录页面提交账号密码，大多是 POST</li>
+</ol>
+<img src="/2026/12/05/计算机学习第11章/image-20261205142934511.png" alt="image-20261205142934511" style="zoom:25%;" />
+
+<p>user-agent:使用的浏览器</p>
+<p>在浏览器地址栏里的链接一定是get请求</p>
+<p>request应用：</p>
+<p>错误1.</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205151244498.png" alt="image-20261205151244498" style="zoom:25%;" />
+
+<p>代码语法本身没有报错，requests 也正常发请求了；但是搜狗识别出来你是 Python 爬虫，返回了一段 JS 校验脚本，不是正常搜索结果页面。requests<code>默认</code>User-Agent<code>是</code>python-requests&#x2F;xxx&#96;，网站一眼就能认出这不是浏览器，触发基础反爬，返回校验 JS 页面，也就是你控制台打印出来那一段。所以我们需要把爬虫伪装得更像浏览器，所以我们要找到请求头所以我们要抓包找到header</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205153629032.png" alt="image-20261205153629032" style="zoom:25%;" />
+
+<p>成功发出请求并得到响应（200)，但是我们主要是想拿到响应的内容所以用resp.xxx</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205154556605.png" alt="image-20261205154556605" style="zoom:25%;" />
+
+<p>.txt 查看原页代码</p>
+<p>完整代码：<img src="/2026/12/05/计算机学习第11章/image-20261205155843333.png" alt="image-20261205155843333" style="zoom:25%;" /></p>
+<p>（headers 是 requests.get() 的可选参数，类型是字典，作用是发给服务器的「请求头」。<br>基础写法：<br>headers &#x3D; {  “User-Agent”: “Mozilla&#x2F;5.0 (Windows NT 10.0; Win64; x64) Chrome&#x2F;120.0.0.0 Safari&#x2F;537.36”}<br>resp &#x3D; requests.get(url, headers&#x3D;headers)<br>￼浏览器访问网页时，会自动带上一堆头；requests 默认自带的头很简单：User-Agent: python-requests&#x2F;xxx，很多网站一眼识别是爬虫，直接返回校验页、拒绝访问。）</p>
+<p>与下面这个代码对比用了requests后明显更加简洁</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205100001024.png" alt="image-20261205100001024" style="zoom:25%;" />
+
+<p>post请求方式不能直接在url里添加参数，get可以</p>
+<p>data 是 requests.post() 的常用参数，用来放表单格式（application&#x2F;x-www-form-urlencoded）的数据。<br>基础用法：<br>import<br> requests</p>
+<p>url<br>&#x3D; “xxx&#x2F;login”<br>data<br>&#x3D; {<br>    “username”: “test”,<br>    “password”: “123456”<br>}<br>resp<br>&#x3D; requests.post(url, data&#x3D;data)<br>￼• data 接收字典、元组列表、字符串<br>• 不传 data 时，POST 请求体是空的<br>• 它会自动帮你把字典转成 key1&#x3D;val1&amp;key2&#x3D;val2 这种表单串，同时默认带上请求头：Content-Type: application&#x2F;x-www-form-urlencoded</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205162641483.png" alt="image-20261205162641483" style="zoom:50%;" />
+
+<p>真实情景下是以这样的方式发送参数的：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205162532654.png" alt="image-20261205162532654" style="zoom:50%;" />
+
+<p>具体操作过程：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205163359957.png" alt="image-20261205163359957" style="zoom:25%;" />
+
+<p>从这里可以得到访问的网址url，请求方式：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205164031117.png" alt="image-20261205164031117" style="zoom:50%;" />
+
+<p>看fromdata，post与get传参方式不同：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205164819839.png" alt="image-20261205164819839" style="zoom:50%;" />
+
+<p>例子三：</p>
+<p>xhl用来发送第二次请求（能看到完整内容）</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205193131280.png" alt="image-20261205193131280" style="zoom:25%;" />
+
+
+
+<p>在all里面看到的就是骨架</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205193346111.png" alt="image-20261205193346111" style="zoom:25%;" />
+
+<p>url中？前面的是url后面的是参数</p>
+<p><img src="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/image-20261205171736277.png" alt="image-20261205171736277"></p>
+<p>post参数query string</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205171939226.png" alt="image-20261205171939226" style="zoom:50%;" />
+
+<p>当get请求参数特别长时考虑重新封装参数</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205191215642.png" alt="image-20261205191215642" style="zoom:25%;" />
+
+
+
+
+
+<p>解题过程：</p>
+<img src="/2026/12/05/计算机学习第11章/image-20261205191737324.png" alt="image-20261205191737324" style="zoom:25%;" />
+
+<img src="/2026/12/05/计算机学习第11章/image-20261205191808715.png" alt="image-20261205191808715" style="zoom:25%;" />
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxerdar7000ij08ff07hhklj" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/05/mysql-1/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          mysql.1
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">计算机网络学习第十章</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 hahaha<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

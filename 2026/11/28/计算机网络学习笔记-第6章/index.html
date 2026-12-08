@@ -23,7 +23,7 @@
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123901.png">
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-124132.png">
 <meta property="article:published_time" content="2026-11-28T02:04:41.000Z">
-<meta property="article:modified_time" content="2026-11-28T13:29:35.228Z">
+<meta property="article:modified_time" content="2026-11-30T14:38:13.545Z">
 <meta property="article:author" content="hahaha">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png">
@@ -130,12 +130,8 @@
 <p>答案：（注意input里的描述，if和print的缩进）</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">is_vip = int(input(&quot;是否会员（1是，0不是）：&quot;))</span><br><span class="line">money = float(input(&quot;请输入消费金额：&quot;))</span><br><span class="line"></span><br><span class="line">if is_vip == 1:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;VIP大客户&quot;)</span><br><span class="line">    elif money &gt;= 500:</span><br><span class="line">        print(&quot;VIP普通客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;VIP小额客户&quot;)</span><br><span class="line">else:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;非会员大客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;普通散客&quot;)</span><br></pre></td></tr></table></figure>
 
-<p>7.学习return</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">def add(a, b):</span><br><span class="line">    res = a + b</span><br><span class="line">    print(res)</span><br><span class="line"></span><br><span class="line">s = add(3,5)</span><br><span class="line">print(s)</span><br></pre></td></tr></table></figure>
 
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">8</span><br><span class="line">None</span><br></pre></td></tr></table></figure>
 
-<p>第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
 <p>8.可更改对象与不可更改对象</p>
 <p>不可变类型：变量赋值 a&#x3D;5 后再赋值 a&#x3D;10，这里实际是新生成一个 int 值对象 10，再让 a 指向它，而 5 被丢弃，不是改变 a 的值，相当于新生成了 a。<br>可变类型：变量赋值 la&#x3D;[1,2,3,4] 后再赋值 la[2]&#x3D;5 则是将 list la 的第三个元素值更改，本身la没有动，只是其内部的一部分值被修改了。</p>
 <p>8.了解函数</p>
@@ -149,7 +145,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmx3cy1xg00000k8ffndw3xg1" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmxerdar7000nj08fepkgdweo" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -217,7 +213,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">归档</h3>
     <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
     </div>
   </div>
 
@@ -230,23 +226,23 @@
       <ul>
         
           <li>
-            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/">计算机网络学习笔记-第7章</a>
+            <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
           </li>
         
           <li>
-            <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/">计算机网络学习笔记-第6章</a>
+            <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/">计算机网络学习笔记-第五章</a>
+            <a href="/2026/12/05/mysql-1/">mysql.1</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/">计算机网络学习笔记-第四章</a>
+            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
           </li>
         
           <li>
-            <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/">计算机网络学习笔记-第三章</a>
+            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
           </li>
         
       </ul>
