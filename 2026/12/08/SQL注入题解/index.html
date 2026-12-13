@@ -30,8 +30,15 @@
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210083518020.png">
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210084037531.png">
 <meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210092641740.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211631207.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211437527.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211328610.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210220921193.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221233519.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221435710.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210212147350.png">
 <meta property="article:published_time" content="2026-12-08T09:04:58.000Z">
-<meta property="article:modified_time" content="2026-12-10T01:27:20.466Z">
+<meta property="article:modified_time" content="2026-12-11T00:39:48.542Z">
 <meta property="article:author" content="hahaha">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261208220915091.png">
@@ -231,11 +238,37 @@
 <img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210092641740.png" alt="image-20261210092641740" style="zoom:25%;" />
 
 <p>后面如果 flag 太长被截断，就改成 <code>substring((select flag from ctftraining.flag),31,30)</code> 取下一段</p>
+<p>less7</p>
+<p>布尔盲注，只有真假两种界面</p>
+<p>?id&#x3D;1 and 1&#x3D;2任为真判断为字符型</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211631207.png" alt="image-20261210211631207" style="zoom:25%;" />
 
+<p>依次试闭合方式（?id&#x3D;1’))–+为真）</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211437527.png" alt="image-20261210211437527" style="zoom:25%;" />
+
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211328610.png" alt="image-20261210211328610" style="zoom:25%;" />
+
+<p>补充：明明不是双引号闭合为什么不报错</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210220921193.png" alt="image-20261210220921193" style="zoom:25%;" />
+
+<p>你传入 id&#x3D;1” –+，拼接之后：<br>WHERE id&#x3D;((‘1” –+’)) LIMIT 0,1<br>￼<br>拆开看：<br>• 开头 ‘ 开启字符串；<br>• 里面的 “ 只是普通字符，不能关掉单引号开启的字符串；<br>• –+ 也被包在这个单引号字符串内部，不再是 SQL 注释，就当成普通文字；<br>• 最后还有原语句的 ‘ 把字符串正常闭合；<br>• 括号也成对，整条 SQL 合法，数据库正常执行，不抛语法错误。</p>
+<p>所以用?id&#x3D;1” and1&#x3D;1–+进一步验证</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221233519.png" alt="image-20261210221233519" style="zoom:25%;" />
+
+<p>任为真因此排除“</p>
+<p>进一步验证‘））的正确性</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221435710.png" alt="image-20261210221435710" style="zoom:25%;" />
+
+<p>如果是字符型，不先闭合引号的话，<code>and 1=2</code> 会被包在字符串里面，不起作用 所以第二步：<strong>测试闭合符和注释符号</strong>，找到 <code>&#39;))</code> 这个闭合</p>
+<p>确认列数</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">?id=1&#x27;)) order by 3 --+</span><br><span class="line">?id=1&#x27;)) order by 4 --+</span><br></pre></td></tr></table></figure>
+
+<p><code>3</code> 正常、<code>4</code> 报错 → 3 列</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210212147350.png" alt="image-20261210212147350" style="zoom:25%;" />
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxgvp1jl0003cc8f3t5ma56c" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxl3vtn10002yo8fe83y0dea" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -244,6 +277,15 @@
   
     
 <nav id="article-nav">
+  
+    <a href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          sql注入2.
+        
+      </div>
+    </a>
   
   
     <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" id="article-nav-older" class="article-nav-link-wrap">
@@ -307,6 +349,14 @@
       <ul>
         
           <li>
+            <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/">sql注入2.</a>
+          </li>
+        
+          <li>
             <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
           </li>
         
@@ -316,14 +366,6 @@
         
           <li>
             <a href="/2026/12/05/mysql-1/">mysql.1</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
           </li>
         
       </ul>

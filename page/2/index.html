@@ -71,6 +71,159 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-计算机网络学习笔记-第7章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-11-28T07:02:34.000Z" itemprop="datePublished">2026-11-28</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/">计算机网络学习笔记-第7章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>1.定义函数时return后的不执行</p>
+<p>2.学习return        </p>
+<p>  def add(a, b):    </p>
+<p>​                        res &#x3D; a + b</p>
+<p>​                        print(res)</p>
+<p>s &#x3D; add(3,5）  #调用add函数</p>
+<p>print(s) </p>
+<p> 输出：8 None</p>
+<p>​      第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154744.png" alt="屏幕截图 2026-11-28 154744"></p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154915-1795852578418.png" alt="屏幕截图 2026-11-28 154915"></p>
+<p>3.局部变量与全局变量</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-160612-1795853338369.png" alt="屏幕截图 2026-11-28 160612"></p>
+<p>4.global关键字</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-161353.png" alt="屏幕截图 2026-11-28 161353"></p>
+<p>6.lambda匿名函数：<code>lambda</code> 用来创建<strong>简单的、一次性的匿名函数</strong>，不用写 <code>def</code>、不用起函数名</p>
+<ol>
+<li></li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">lambda 参数列表 : 返回表达式</span><br></pre></td></tr></table></figure>
+
+<p>2.例子：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">square = lambda x : x ** 2</span><br><span class="line">print(square(5)) # 25</span><br></pre></td></tr></table></figure>
+
+<p>3.map ()、filter ()、reduce () </p>
+<p>a.例子：题目：列表 data &#x3D; [3,6,8,11,15,20] 要求：先用 filter 筛选大于 10 的数字，再用 map 把它们乘 2，最后用 reduce 求和。</p>
+<p>答案：</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-172403.png" alt="屏幕截图 2026-11-28 172403"></p>
+<p>b.<code>map(...)</code>：把一个函数，依次作用到可迭代对象（列表、元组、range 等）的每一个元素上，返回一个 map 迭代器</p>
+<p> 运行之后会产生一个迭代器对象</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">nums = [1,2,3,4,5,6]</span><br><span class="line">res = filter(lambda x: x % 2 == 0, nums)</span><br><span class="line">print(list(res)) # [2,4,6]赛选偶数</span><br></pre></td></tr></table></figure>
+
+<p>或numbers &#x3D; [1, 2, 3, 4, 5]<br>squared &#x3D; list(map(lambda x: x**2, numbers))<br>print(squared)  # 输出: [1, 4, 9, 16, 25]</p>
+<p><code>list()</code> 的作用：<strong>把可迭代对象解开，变成我们熟悉的列表，方便查看、取值</strong></p>
+<p>c.</p>
+<p>1.可迭代对象（iterable）：能被 for 循环遍历的东西，比如 list、tuple、str、set。<br>◦ 特点：自带 iter() 方法；可以反复遍历，列表你遍历多少次都还在。</p>
+<ol start="2">
+<li>迭代器（iterator）：从可迭代对象里生成出来、负责取值的工具。<br>◦ 必须同时具备两个方法：<br>◦ iter()：返回自己<br>◦ next()：取出下一个元素，没有元素时抛出 StopIteration 异常<br>口诀：所有迭代器都是可迭代对象，但可迭代对象不一定是迭代器<br>列表是可迭代对象，但它本身不是迭代器。）hon中列表的修改方法：</li>
+</ol>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-202353.png" alt="屏幕截图 2026-11-28 202353"></p>
+<p>注意以上所有没有输出</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" data-id="cmxl3vtnc000ryo8fgbvras3k" data-title="计算机网络学习笔记-第7章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-计算机网络学习笔记-第6章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" class="article-date">
+  <time class="dt-published" datetime="2026-11-28T02:04:41.000Z" itemprop="datePublished">2026-11-28</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/">计算机网络学习笔记-第6章</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>1.比较运算符输出结果是T&#x2F;F</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png" alt="屏幕截图 2026-11-28 095451"></p>
+<p>2.注意最后一个print有点像if not和缩进</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095333.png" alt="屏幕截图 2026-11-28 095333"></p>
+<p>3.了解了python中的内置函数（直接用不用导入)</p>
+<p>print、input、type、int、float、str、bool、list、len、abs、max、min、sum、round、range、sorted、help</p>
+<p>4.input函数</p>
+<p>a.基础语法：变量 &#x3D; input(“提示文字”)</p>
+<p>b.input () 默认拿到的数据类型永远是字符串 str           例子：1.</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">num = input(&quot;请输入一个数字：&quot;)</span><br><span class="line">print(type(num))  # &lt;class &#x27;str&#x27;&gt;</span><br></pre></td></tr></table></figure>
+
+<p>2.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-103757.png" alt="屏幕截图 2026-11-28 103757"></p>
+<p>4.if镶嵌</p>
+<p>例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-104432.png" alt="屏幕截图 2026-11-28 104432"></p>
+<p>我的疑惑：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-105635.png" alt="屏幕截图 2026-11-28 105635"></p>
+<p>第一个elif为什么不加分数小于90这个条件（if … elif … 是顺序判断，一旦前面条件成立，后面直接跳过不执行。能走到 <code>elif score &gt;=60</code> 的时候，就已经暗含了：<code>score &lt; 90</code>）(else <strong>没有条件</strong>，它就是 “剩下所有情况”，前面 if 不成立才轮到它。例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-110452-1795835156774.png" alt="屏幕截图 2026-11-28 110452">)</p>
+<p>5.1</p>
+<p>a.input() 一次只能读取一行输入，但是可以配合 split() 实现一行输入多个数据。</p>
+<p>b.例子</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a, b = map(int, input(&quot;输入两个整数，空格隔开：&quot;).split())</span><br><span class="line">print(a + b)</span><br></pre></td></tr></table></figure>
+
+<p>6.例题：输入两个信息：是否会员（输入 1 代表是，0 代表不是）、消费金额 money<br>• 如果是会员：<br>◦ money &gt;&#x3D; 1000：输出【VIP 大客户】<br>◦ money &gt;&#x3D; 500：输出【VIP 普通客户】<br>◦ 否则：输出【VIP 小额客户】<br>• 如果不是会员：<br>◦ money &gt;&#x3D; 1000：输出【非会员大客户】<br>◦ 否则：输出【普通散客】</p>
+<p>答案：（注意input里的描述，if和print的缩进）</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">is_vip = int(input(&quot;是否会员（1是，0不是）：&quot;))</span><br><span class="line">money = float(input(&quot;请输入消费金额：&quot;))</span><br><span class="line"></span><br><span class="line">if is_vip == 1:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;VIP大客户&quot;)</span><br><span class="line">    elif money &gt;= 500:</span><br><span class="line">        print(&quot;VIP普通客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;VIP小额客户&quot;)</span><br><span class="line">else:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;非会员大客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;普通散客&quot;)</span><br></pre></td></tr></table></figure>
+
+
+
+<p>8.可更改对象与不可更改对象</p>
+<p>不可变类型：变量赋值 a&#x3D;5 后再赋值 a&#x3D;10，这里实际是新生成一个 int 值对象 10，再让 a 指向它，而 5 被丢弃，不是改变 a 的值，相当于新生成了 a。<br>可变类型：变量赋值 la&#x3D;[1,2,3,4] 后再赋值 la[2]&#x3D;5 则是将 list la 的第三个元素值更改，本身la没有动，只是其内部的一部分值被修改了。</p>
+<p>8.了解函数</p>
+<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123044.png" alt="屏幕截图 2026-11-28 123044"></p>
+<p>a.有的函数有返回值有的没有，有返回值的可以用一个变量去接受它，没有返回值的用变量去接受输出就会为None</p>
+<p>b.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123901.png" alt="屏幕截图 2026-11-28 123901"></p>
+<p>输出函数名</p>
+<p>print函数中两特殊参数<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-124132.png" alt="屏幕截图 2026-11-28 124132"></p>
+<p>c.调用函数必须先定义再调用</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmxl3vtn30005yo8f7ems46r6" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-计算机网络学习笔记-第五章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" class="article-date">
@@ -243,7 +396,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmxgvp1jw000ncc8f6qttdqxg" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%94%E7%AB%A0/" data-id="cmxl3vtn9000jyo8f2e8y5f0q" data-title="计算机网络学习笔记-第五章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -636,7 +789,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/" data-id="cmxgvp1jq000ccc8f2wdhaiie" data-title="计算机网络学习笔记-第四章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%9B%9B%E7%AB%A0/" data-id="cmxl3vtn9000hyo8fal8e92ka" data-title="计算机网络学习笔记-第四章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -836,7 +989,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/" data-id="cmxgvp1js000dcc8f5fgfc9io" data-title="计算机网络学习笔记-第三章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%89%E7%AB%A0/" data-id="cmxl3vtn30006yo8f9fv9a0r2" data-title="计算机网络学习笔记-第三章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -922,7 +1075,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/" data-id="cmxgvp1jn0008cc8fbuex0cpe" data-title="计算机网络学习笔记-第二章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%BA%8C%E7%AB%A0/" data-id="cmxl3vtnb000qyo8f8ev2gasx" data-title="计算机网络学习笔记-第二章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -985,7 +1138,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/" data-id="cmxgvp1jw000occ8fftpwctrt" data-title="计算机网络学习笔记-第一章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B8%80%E7%AB%A0/" data-id="cmxl3vtn5000ayo8fc5vvea5s" data-title="计算机网络学习笔记-第一章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1038,7 +1191,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/25/hello-world/" data-id="cmxgvp1jj0001cc8f699t3ny1" data-title="Hello World" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/11/25/hello-world/" data-id="cmxl3vtn20003yo8fez8l0aww" data-title="Hello World" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1107,6 +1260,14 @@
       <ul>
         
           <li>
+            <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/">sql注入2.</a>
+          </li>
+        
+          <li>
             <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
           </li>
         
@@ -1116,14 +1277,6 @@
         
           <li>
             <a href="/2026/12/05/mysql-1/">mysql.1</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
           </li>
         
       </ul>

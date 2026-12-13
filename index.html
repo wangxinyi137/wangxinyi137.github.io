@@ -71,6 +71,326 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-盲注python脚本" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/" class="article-date">
+  <time class="dt-published" datetime="2026-12-11T13:08:53.000Z" itemprop="datePublished">2026-12-11</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p><img src="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/image-20261211211757632.png" alt="image-20261211211757632"></p>
+<p>解释：</p>
+<p>timeout&#x3D;10 就是：给这个 HTTP 请求设置一个最长等待时间，单位是秒。</p>
+<p>import requests：调用网络库，代替浏览器 &#x2F; HackBar 发包<br>2. url：靶场链接，固定不变<br>3. success_mark：判断标准，一定要抓包确认 “成功页面独有的文字”，选错脚本直接失效<br>4. for pos in range(1,21)：逐个位置猜字符，第 1 位、第 2 位……<br>5. left &#x2F; right：二分左右边界，ASCII 范围<br>6. mid &#x3D; (left + right)&#x2F;&#x2F;2：取中间值，二分核心<br>7. payload &#x3D; …：拼接盲注 SQL，把 pos、mid 动态填进去<br>8. requests.get()：发送 GET 请求，拿到服务器返回页面<br>9. if success_mark in resp.text：判断条件是否为真，调整二分边界<br>10. chr(right)：把 ASCII 数字转回字符，追加到结果</p>
+<p>left &#x3D; 32<br>ASCII 表里面：32 是空格。<br>我们数据库里库名、表名一般都是可见字符，从空格开始，所以把左边界设成 32。<br>2. right &#x3D; 126<br>126 对应的字符是 ~，是英文可见字符里最后一个。<br>所以我们要猜的字符，ASCII 范围就锁定在 [32, 126] 之间。<br>这就是二分查找的区间：我们要在 32～126 里面找到这个字符准确的 ASCII 数字。<br>3. char &#x3D; “”<br>用来临时保存当前这一位猜出来的字符。<br>外层 for pos 循环一次，就是猜一个位置；每一轮新位置开始，先清空 char，避免上一轮的字符残留。<br>4. </p>
+<p>while 就是在这个 left ~ right 的区间里面不断二分：<br>• 如果判断出来：目标字符的 ASCII &gt; mid → 说明目标在右边，把 left &#x3D; mid + 1<br>• 如果不成立 → 目标在左边，right &#x3D; mid - 1<br>不断缩小范围，直到 left &gt; right，这时 right 就是这个字符真实的 ASCII 码。</p>
+<ol start="2">
+<li>mid &#x3D; (left + right) &#x2F;&#x2F; 2<br>&#x2F;&#x2F; 是 Python 整数除法，向下取整。<br>mid 就是区间正中间那个数，也就是我们用来对比的 “中间标尺”。<br>举例子：一开始 left&#x3D;32，right&#x3D;126<br>• mid &#x3D; (32 + 126) &#x2F;&#x2F; 2 → 79<br>然后发 SQL 问数据库：这个字符的 ASCII 是不是大于 79？<br>• 如果是：字符在 80～126，就把 left 改成 mid+1<br>• 如果不是：字符在 32～79，就把 right 改成 mid-1<br>每一轮都把范围砍掉一半，所以叫二分。对比 “一个一个从 32 试到 126” 快非常多。</li>
+</ol>
+<p><img src="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/image-20261211214312643.png" alt="image-20261211214312643"></p>
+<p>if(条件, A, B)&#96;  MySQL 的 if 函数</p>
+<p>规则：</p>
+<ul>
+<li>如果 <code>条件</code> 为真 → 执行 A</li>
+<li>如果 <code>条件</code> 为假 → 执行 B</li>
+</ul>
+<p>这里：</p>
+<ul>
+<li>条件：<code>ascii(substr(database(),&#123;pos&#125;,1))&gt;&#123;mid&#125;</code> 和布尔盲注一模一样：问数据库，当前这一位字符的 ASCII 是不是比 mid 大</li>
+<li>A：<code>sleep(2)</code> → 服务器停 2 秒再返回</li>
+<li>B：<code>1</code> → 什么都不做，立刻返回</li>
+</ul>
+<p>start &#x3D; time.time()&#96;</p>
+<p><code>time.time()</code> 拿到当前的时间戳（从 1970 到现在一共多少秒），存到变量 <code>start</code>。 作用：<strong>记下【发请求之前那一刻的时间】</strong>。</p>
+<ul>
+<li><code>end</code>：收到服务器响应那一刻的时间</li>
+<li><code>cost</code>：这一次请求一共花了多久</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/" data-id="cmxl3vtn8000gyo8fbjhn6o8o" data-title="盲注python脚本" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-sql注入2" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/" class="article-date">
+  <time class="dt-published" datetime="2026-12-11T08:29:32.000Z" itemprop="datePublished">2026-12-11</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/">sql注入2.</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>DNSlog注入</p>
+<p><code>load_file()</code> 是 MySQL 的内置函数，作用：<strong>读取服务器本地文件的内容，返回成字符串</strong>，在注入里用来读配置、源码、密钥等。</p>
+<p>基础语法</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">load_file(&#x27;文件绝对路径&#x27;)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>路径的硬性要求（DNSlog 带外这条路线）</p>
+<ol>
+<li><strong>平台：Windows + MySQL 有 FILE 权限 + secure_file_priv 不限制</strong> Linux 没有这套 UNC 触发逻辑，这个方式基本失效。</li>
+<li>拼接出来的域名部分不能有 DNS 不允许的字符：不能有空格、<code>@</code>、<code>#</code> 等，超出范围一般要 <code>hex</code> 编码。</li>
+<li>格式要尽量让 <code>load_file</code> 认为是一个网络路径：核心是 <code>\\域名\xxx</code>。</li>
+</ol>
+<p>在前面任意加一个域名都能被解析出来</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163109209.png" alt="image-20261211163109209" style="zoom:25%;" />
+
+<p>less9中判断闭合方式</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163327411.png" alt="image-20261211163327411" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163720956.png" alt="image-20261211163720956" style="zoom:25%;" />
+
+<p>一次性不能输出太多</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163743866.png" alt="image-20261211163743866" style="zoom:25%;" />
+
+
+
+<p>用limit来控制输出，从0开始依次增加看</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163945829.png" alt="image-20261211163945829" style="zoom: 150%;" />
+
+<p>每一次都刷新一次看结果</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211163926550.png" alt="image-20261211163926550" style="zoom:25%;" />
+
+<p>圈出部分要填自己实际的DNS域名</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211164231586.png" alt="image-20261211164231586" style="zoom:25%;" />
+
+<p>安装配置相应的库及工具的使用</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211171801414.png" alt="image-20261211171801414" style="zoom:25%;" />
+
+<p>post提交与get提交的不同</p>
+<ul>
+<li>题目参数在地址栏：GET 注入</li>
+<li>登录框、表单提交：POST 注入</li>
+<li>想放很长 payload、尝试绕过简单 WAF：优先 POST</li>
+<li>快速手工测试、验证闭合：优先 GET</li>
+</ul>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211175342392.png" alt="image-20261211175342392" style="zoom: 150%;" />
+
+<p>万能密钥<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211180151962.png" alt="image-20261211180151962" style="zoom: 150%;" /></p>
+<p>原理：</p>
+<p>就算admin错了后面的1&#x3D;1恒成立</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211180028343.png" alt="image-20261211180028343" style="zoom:25%;" />
+
+
+
+
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211180342643.png" alt="image-20261211180342643" style="zoom:25%;" />
+
+<p>找到uname这里有注入点因此由之前所学查列数，回显位，库名，列名，等等</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211180834572.png" alt="image-20261211180834572" style="zoom: 150%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181258859.png" alt="image-20261211181258859" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181339894.png" alt="image-20261211181339894" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211180943287.png" alt="image-20261211180943287" style="zoom:50%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181004567.png" alt="image-20261211181004567" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181026764.png" alt="image-20261211181026764" style="zoom:50%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181108469.png" alt="image-20261211181108469" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181155236.png" alt="image-20261211181155236" style="zoom:25%;" />
+
+<p>less13，报错注入</p>
+<p>输入admin‘后有报错信息，判断闭合方式</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211181548382.png" alt="image-20261211181548382" style="zoom:25%;" />
+
+<p>爆破出来当前使用库</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211182324969.png" alt="image-20261211182324969" style="zoom:50%;" />
+
+<p>可以替换成其他想爆破出来的东西</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211182651450.png" alt="image-20261211182651450" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211182835509.png" alt="image-20261211182835509" style="zoom:25%;" />
+
+<p>less15布尔盲注</p>
+<p>先分别输入admin，admin，提交，打开hackerbar，load一下，开始下一步</p>
+<p>用1&#x3D;1，1&#x3D;2判断其能用布尔盲注（拥有真假值）</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183205829.png" alt="image-20261211183205829" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183227073.png" alt="image-20261211183227073" style="zoom:25%;" />
+
+<p>说明第一个字符在100和120之间</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183556886.png" alt="image-20261211183556886" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183610801.png" alt="image-20261211183610801" style="zoom:25%;" />
+
+<p>用二分法依次试</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183743171.png" alt="image-20261211183743171" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211183945433.png" alt="image-20261211183945433" style="zoom:25%;" />
+
+<p>通过时间盲注也能做</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211184137446.png" alt="image-20261211184137446" style="zoom:25%;" />
+
+<p>if语句三个参数为真执行第二个为假执行第三个</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211184235318.png" alt="image-20261211184235318" style="zoom:25%;" />
+
+<p>DNS注入（对方网站必须有读写权限）</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211184656611.png" alt="image-20261211184656611" style="zoom:25%;" />
+
+
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211184540023.png" alt="image-20261211184540023" style="zoom:25%;" />
+
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211190930921.png" alt="image-20261211190930921" style="zoom:25%;" />
+
+<p>less18：</p>
+<p>完整流程串起来</p>
+<ol>
+<li>提交正确账号密码，登录校验通过；</li>
+<li>后端取出 HTTP 请求头 User‑Agent，直接拼进 INSERT；</li>
+<li>我们提前在 UA 头放上面这条 payload；</li>
+<li>拼接后的 SQL 执行，updatexml 触发非法 XPath 报错；</li>
+<li>页面把报错信息返回，我们从报错里读出数据库名字；</li>
+<li>后续只需要修改里面的子查询，依次查表、字段、账号密码。</li>
+</ol>
+<p>HTTP头uagent注入1.</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211192711954.png" alt="image-20261211192711954" style="zoom:50%;" />
+
+
+
+<p>$_POST[‘uname’]、$_POST[‘passwd’]：接收表单 POST 提交的用户名、密码。<br>2. check_input($con, …)：自定义的输入检查 &#x2F; 转义函数（$con 是数据库连接）。<br>它的作用一般是：对单引号、特殊符号做转义、过滤，把用户输入当成普通文本字符串，而不是 SQL 语法的一部分。<br>3. 下面文字的意思：<br>经过这个函数处理之后，输入内容会作为普通字符存入、参与查询，不能闭合原来的 SQL 引号、不能插入新的 SQL 命令，注入就失效了。<br>4. 查询语句没法注入只能通过这个insert语句进行注入</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211191249172.png" alt="image-20261211191249172"></p>
+<p>php代码审计</p>
+<p>post报头注入：</p>
+<p>代码分析漏洞查找，找到可注入的漏洞</p>
+<p>通过function，uname和passwd不能被注入了</p>
+<p>提交的单引号双引号都会被实体化不能用那个万能公式了</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261211192404035.png" alt="image-20261211192404035"></p>
+<p>只有uagent没有安全检查</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212160520050.png" alt="image-20261212160520050"></p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212155605049.png" alt="image-20261212155605049" style="zoom:50%;" />
+
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145023051.png" alt="image-20261212145023051"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145133190.png" alt="image-20261212145133190"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145158778.png" alt="image-20261212145158778"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145234114.png" alt="image-20261212145234114"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145328182.png" alt="image-20261212145328182"></p>
+<p>注意前面为空</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212145802109.png" alt="image-20261212145802109"></p>
+<p>less19</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212162950273.png" alt="image-20261212162950273"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212163027097.png" alt="image-20261212163027097"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212163155230.png" alt="image-20261212163155230"></p>
+<p>可以先在phpmyadmin试能不能报错</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212163541179.png" alt="image-20261212163541179"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164013515.png" alt="image-20261212164013515"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164100143.png" alt="image-20261212164100143"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164123776.png" alt="image-20261212164123776"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164149607.png" alt="image-20261212164149607"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164308930.png" alt="image-20261212164308930"></p>
+<p>less20</p>
+<h2 id="典型流程（Less20-为例）"><a href="#典型流程（Less20-为例）" class="headerlink" title="典型流程（Less20 为例）"></a>典型流程（Less20 为例）</h2><ol>
+<li><p>第一次提交账号密码登录：<code>uname</code>、<code>passwd</code> 经过 <code>check_input</code> 转义，表单无法注入；</p>
+</li>
+<li><p>登录校验成功：服务器执行 <code>setcookie(&#39;uname&#39;, 用户名, 有效期)</code>，下发 Cookie 给浏览器保存；</p>
+</li>
+<li><p>后续刷新页面：浏览器自动携带 <code>Cookie: uname=admin</code>；</p>
+</li>
+<li><p>后端读取 </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$_COOKIE[&#x27;uname&#x27;]</span><br></pre></td></tr></table></figure>
+
+<p>，不再做过滤，拼进 SQL：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT * FROM users WHERE users.username=&#x27;$cookee&#x27; LIMIT 0,1</span><br></pre></td></tr></table></figure>
+
+<p>这里是单引号闭合字符型注入；同时代码开启了 SQL 报错输出，支持报错注入。</p>
+</li>
+<li><p>我们抓包修改 Cookie 里 <code>uname</code> 的值，插入 payload 完成注入。</p>
+</li>
+</ol>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212165029401.png" alt="image-20261212165029401"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212164914198.png" alt="image-20261212164914198"></p>
+<p><code>setcookie()</code> 是 PHP 自带函数，作用：<strong>告诉浏览器，存一个 Cookie</strong>。</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212165926543.png" alt="image-20261212165926543"></p>
+<p>判断列数</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212170811157.png" alt="image-20261212170811157"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212170659584.png" alt="image-20261212170659584"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212170615853.png" alt="image-20261212170615853"></p>
+<p>查找回显位</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212170911155.png" alt="image-20261212170911155"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212171023104.png" alt="image-20261212171023104"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212171101360.png" alt="image-20261212171101360"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212171120358.png" alt="image-20261212171120358"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212171143968.png" alt="image-20261212171143968"></p>
+<p>less25</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173656607.png" alt="image-20261212173656607"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173532865.png" alt="image-20261212173532865"></p>
+<p>a<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173738333.png" alt="image-20261212173738333">nd被删除了</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173145894.png" alt="image-20261212173145894"></p>
+<p>双写可以绕过</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173307333.png" alt="image-20261212173307333"></p>
+<p>第一块：and 和 or 的作用<br>• and：两个条件同时成立，结果才为真。<br>我们测试注入的时候常用 and 1&#x3D;1、and 1&#x3D;2：<br>◦ and 1&#x3D;1：恒真，页面正常；<br>◦ and 1&#x3D;2：恒假，页面无数据 &#x2F; 变化；<br>靠这个差别判断是不是布尔注入。<br>• or：只要任意一个条件成立，整体就为真。<br>常用来绕过登录，比如 or 1&#x3D;1，也会配合报错注入使用。<br>第二块：黑名单过滤代码<br>￼function blacklist($id)<br>{<br>    $id&#x3D; preg_replace(‘&#x2F;or&#x2F;i’,””, $id);<br>    $id&#x3D; preg_replace(‘&#x2F;AND&#x2F;i’,””, $id);<br>    return $id;<br>}<br>￼<br>• preg_replace：正则替换函数；<br>• &#x2F;or&#x2F;i：i 代表不区分大小写，OR、Or、or 全都匹配；匹配到就替换成空字符串；<br>• 第二行 &#x2F;AND&#x2F;i：同理，不管大小写的 AND、and、And 全部删掉；<br>• 功能：黑名单，把输入里的 and、or 清除掉，想阻止你用这两个关键词做注入。</p>
+<img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173039923.png" alt="image-20261212173039923" style="zoom:25%;" />
+
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261212173413729.png" alt="image-20261212173413729"></p>
+<p>less26</p>
+<p>这里还过滤了空格</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213080252187.png" alt="image-20261213080252187"></p>
+<p>没有空格</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213080344334.png" alt="image-20261213080344334"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213082337808.png" alt="image-20261213082337808"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213081849808.png" alt="image-20261213081849808"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213081950465.png" alt="image-20261213081950465"></p>
+<p>当limit被过滤时可以用以下函数替换</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213082549636.png" alt="image-20261213082549636"></p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/11/sql%E6%B3%A8%E5%85%A52/" data-id="cmxl3vtmy0000yo8f2l7veh9f" data-title="sql注入2." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-SQL注入题解" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" class="article-date">
@@ -211,11 +531,37 @@
 <img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210092641740.png" alt="image-20261210092641740" style="zoom:25%;" />
 
 <p>后面如果 flag 太长被截断，就改成 <code>substring((select flag from ctftraining.flag),31,30)</code> 取下一段</p>
+<p>less7</p>
+<p>布尔盲注，只有真假两种界面</p>
+<p>?id&#x3D;1 and 1&#x3D;2任为真判断为字符型</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211631207.png" alt="image-20261210211631207" style="zoom:25%;" />
 
+<p>依次试闭合方式（?id&#x3D;1’))–+为真）</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211437527.png" alt="image-20261210211437527" style="zoom:25%;" />
+
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210211328610.png" alt="image-20261210211328610" style="zoom:25%;" />
+
+<p>补充：明明不是双引号闭合为什么不报错</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210220921193.png" alt="image-20261210220921193" style="zoom:25%;" />
+
+<p>你传入 id&#x3D;1” –+，拼接之后：<br>WHERE id&#x3D;((‘1” –+’)) LIMIT 0,1<br>￼<br>拆开看：<br>• 开头 ‘ 开启字符串；<br>• 里面的 “ 只是普通字符，不能关掉单引号开启的字符串；<br>• –+ 也被包在这个单引号字符串内部，不再是 SQL 注释，就当成普通文字；<br>• 最后还有原语句的 ‘ 把字符串正常闭合；<br>• 括号也成对，整条 SQL 合法，数据库正常执行，不抛语法错误。</p>
+<p>所以用?id&#x3D;1” and1&#x3D;1–+进一步验证</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221233519.png" alt="image-20261210221233519" style="zoom:25%;" />
+
+<p>任为真因此排除“</p>
+<p>进一步验证‘））的正确性</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210221435710.png" alt="image-20261210221435710" style="zoom:25%;" />
+
+<p>如果是字符型，不先闭合引号的话，<code>and 1=2</code> 会被包在字符串里面，不起作用 所以第二步：<strong>测试闭合符和注释符号</strong>，找到 <code>&#39;))</code> 这个闭合</p>
+<p>确认列数</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">?id=1&#x27;)) order by 3 --+</span><br><span class="line">?id=1&#x27;)) order by 4 --+</span><br></pre></td></tr></table></figure>
+
+<p><code>3</code> 正常、<code>4</code> 报错 → 3 列</p>
+<img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210212147350.png" alt="image-20261210212147350" style="zoom:25%;" />
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxgvp1jl0003cc8f3t5ma56c" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxl3vtn10002yo8fe83y0dea" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -507,7 +853,7 @@
 <p>(select substring(concat(‘~’,id,username,’:’,password),2,1) from users limit 0,1)<br>￼<br>含义：<br>先拼接出一整条字符串，然后从第 2 位，截取 1 个字符，只把这一个字符放进报错里输出。</p>
 <img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261209212723427.png" alt="image-20261209212723427" style="zoom:25%;" />
 
-<img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261209212646277.png" alt="image-20261209212646277" style="zoom:25%;" />
+<img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261209212646277.png" alt="image-20261209212646277" style="zoom: 150%;" />
 
 <img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261209215638839.png" alt="image-20261209215638839" style="zoom:50%;" />
 
@@ -536,11 +882,13 @@
 
 
 <p>show VARIABLES LIKE ‘%secure%’<br>￼<br>查询名字包含 secure 的系统变量，用来判断能不能利用 MySQL 读写服务器文件（写木马、读系统文件，是 sqli-labs 文件注入关卡必查）腾讯云。<br>返回的三个变量：<br>• require_secure_transport：OFF —— 是否要求必须 SSL 连接，这里关闭，和文件注入关系不大。<br>• secure_auth：ON —— 安全认证，控制旧密码格式登录，一般不影响文件读写。<br>• secure_file_priv：截图里这一行是空的（没展示出值），这是重点：<br>◦ secure_file_priv &#x3D; NULL：禁止导入、导出、load_file()，没法读 &#x2F; 写文件<br>◦ secure_file_priv &#x3D; 目录路径：只能在这个指定目录读写文件<br>◦ secure_file_priv &#x3D; 空值：不限制，可以在任意路径读写（注入最理想的条件）腾讯云</p>
+<img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261210223706099.png" alt="image-20261210223706099" style="zoom:25%;" />
 
+<img src="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/image-20261211094341333.png" alt="image-20261211094341333" style="zoom:25%;" />
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" data-id="cmxgvp1jg0000cc8f8wzj1r5v" data-title="SQL注入1." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" data-id="cmxl3vtn20004yo8fhi8h3d3y" data-title="SQL注入1." class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -916,7 +1264,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxgvp1jl0004cc8fg4g0hcas" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxl3vtn6000byo8fat382cs5" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1083,7 +1431,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxgvp1jn0009cc8fc81z8v4s" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxl3vtn00001yo8ff26w8iav" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1174,7 +1522,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxgvp1jx000pcc8f4f79aode" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxl3vtnc000tyo8f1qlp15it" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1212,7 +1560,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/day9/" data-id="cmxgvp1jm0006cc8fgmgb7ff1" data-title="day9" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/day9/" data-id="cmxl3vtn30007yo8fgy8hbstq" data-title="day9" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1263,7 +1611,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" data-id="cmxgvp1jt000ecc8fb0kl3hsm" data-title="计算机网络学习笔记-第八章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" data-id="cmxl3vtnd000uyo8fgky4frvc" data-title="计算机网络学习笔记-第八章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1474,160 +1822,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" data-id="cmxgvp1jm0007cc8f2v9m34eh" data-title="计算机网络学习笔记-第九章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第7章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-28T07:02:34.000Z" itemprop="datePublished">2026-11-28</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/">计算机网络学习笔记-第7章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>1.定义函数时return后的不执行</p>
-<p>2.学习return        </p>
-<p>  def add(a, b):    </p>
-<p>​                        res &#x3D; a + b</p>
-<p>​                        print(res)</p>
-<p>s &#x3D; add(3,5）  #调用add函数</p>
-<p>print(s) </p>
-<p> 输出：8 None</p>
-<p>​      第二个print输出，因为没有return res把里面算好的 8 拿出去交给 s所以输出为none,没有 return 把 res 送出函数,Python 规定：函数如果没有写 return，默认返回 None</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154744.png" alt="屏幕截图 2026-11-28 154744"></p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-154915-1795852578418.png" alt="屏幕截图 2026-11-28 154915"></p>
-<p>3.局部变量与全局变量</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-160612-1795853338369.png" alt="屏幕截图 2026-11-28 160612"></p>
-<p>4.global关键字</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-161353.png" alt="屏幕截图 2026-11-28 161353"></p>
-<p>6.lambda匿名函数：<code>lambda</code> 用来创建<strong>简单的、一次性的匿名函数</strong>，不用写 <code>def</code>、不用起函数名</p>
-<ol>
-<li></li>
-</ol>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">lambda 参数列表 : 返回表达式</span><br></pre></td></tr></table></figure>
-
-<p>2.例子：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">square = lambda x : x ** 2</span><br><span class="line">print(square(5)) # 25</span><br></pre></td></tr></table></figure>
-
-<p>3.map ()、filter ()、reduce () </p>
-<p>a.例子：题目：列表 data &#x3D; [3,6,8,11,15,20] 要求：先用 filter 筛选大于 10 的数字，再用 map 把它们乘 2，最后用 reduce 求和。</p>
-<p>答案：</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-172403.png" alt="屏幕截图 2026-11-28 172403"></p>
-<p>b.<code>map(...)</code>：把一个函数，依次作用到可迭代对象（列表、元组、range 等）的每一个元素上，返回一个 map 迭代器</p>
-<p> 运行之后会产生一个迭代器对象</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">nums = [1,2,3,4,5,6]</span><br><span class="line">res = filter(lambda x: x % 2 == 0, nums)</span><br><span class="line">print(list(res)) # [2,4,6]赛选偶数</span><br></pre></td></tr></table></figure>
-
-<p>或numbers &#x3D; [1, 2, 3, 4, 5]<br>squared &#x3D; list(map(lambda x: x**2, numbers))<br>print(squared)  # 输出: [1, 4, 9, 16, 25]</p>
-<p><code>list()</code> 的作用：<strong>把可迭代对象解开，变成我们熟悉的列表，方便查看、取值</strong></p>
-<p>c.</p>
-<p>1.可迭代对象（iterable）：能被 for 循环遍历的东西，比如 list、tuple、str、set。<br>◦ 特点：自带 iter() 方法；可以反复遍历，列表你遍历多少次都还在。</p>
-<ol start="2">
-<li>迭代器（iterator）：从可迭代对象里生成出来、负责取值的工具。<br>◦ 必须同时具备两个方法：<br>◦ iter()：返回自己<br>◦ next()：取出下一个元素，没有元素时抛出 StopIteration 异常<br>口诀：所有迭代器都是可迭代对象，但可迭代对象不一定是迭代器<br>列表是可迭代对象，但它本身不是迭代器。）hon中列表的修改方法：</li>
-</ol>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-202353.png" alt="屏幕截图 2026-11-28 202353"></p>
-<p>注意以上所有没有输出</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC7%E7%AB%A0/" data-id="cmxgvp1jk0002cc8f2vnb0iyx" data-title="计算机网络学习笔记-第7章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第6章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-11-28T02:04:41.000Z" itemprop="datePublished">2026-11-28</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/">计算机网络学习笔记-第6章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>1.比较运算符输出结果是T&#x2F;F</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095451.png" alt="屏幕截图 2026-11-28 095451"></p>
-<p>2.注意最后一个print有点像if not和缩进</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-095333.png" alt="屏幕截图 2026-11-28 095333"></p>
-<p>3.了解了python中的内置函数（直接用不用导入)</p>
-<p>print、input、type、int、float、str、bool、list、len、abs、max、min、sum、round、range、sorted、help</p>
-<p>4.input函数</p>
-<p>a.基础语法：变量 &#x3D; input(“提示文字”)</p>
-<p>b.input () 默认拿到的数据类型永远是字符串 str           例子：1.</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">num = input(&quot;请输入一个数字：&quot;)</span><br><span class="line">print(type(num))  # &lt;class &#x27;str&#x27;&gt;</span><br></pre></td></tr></table></figure>
-
-<p>2.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-103757.png" alt="屏幕截图 2026-11-28 103757"></p>
-<p>4.if镶嵌</p>
-<p>例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-104432.png" alt="屏幕截图 2026-11-28 104432"></p>
-<p>我的疑惑：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-105635.png" alt="屏幕截图 2026-11-28 105635"></p>
-<p>第一个elif为什么不加分数小于90这个条件（if … elif … 是顺序判断，一旦前面条件成立，后面直接跳过不执行。能走到 <code>elif score &gt;=60</code> 的时候，就已经暗含了：<code>score &lt; 90</code>）(else <strong>没有条件</strong>，它就是 “剩下所有情况”，前面 if 不成立才轮到它。例子：<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-110452-1795835156774.png" alt="屏幕截图 2026-11-28 110452">)</p>
-<p>5.1</p>
-<p>a.input() 一次只能读取一行输入，但是可以配合 split() 实现一行输入多个数据。</p>
-<p>b.例子</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a, b = map(int, input(&quot;输入两个整数，空格隔开：&quot;).split())</span><br><span class="line">print(a + b)</span><br></pre></td></tr></table></figure>
-
-<p>6.例题：输入两个信息：是否会员（输入 1 代表是，0 代表不是）、消费金额 money<br>• 如果是会员：<br>◦ money &gt;&#x3D; 1000：输出【VIP 大客户】<br>◦ money &gt;&#x3D; 500：输出【VIP 普通客户】<br>◦ 否则：输出【VIP 小额客户】<br>• 如果不是会员：<br>◦ money &gt;&#x3D; 1000：输出【非会员大客户】<br>◦ 否则：输出【普通散客】</p>
-<p>答案：（注意input里的描述，if和print的缩进）</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">is_vip = int(input(&quot;是否会员（1是，0不是）：&quot;))</span><br><span class="line">money = float(input(&quot;请输入消费金额：&quot;))</span><br><span class="line"></span><br><span class="line">if is_vip == 1:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;VIP大客户&quot;)</span><br><span class="line">    elif money &gt;= 500:</span><br><span class="line">        print(&quot;VIP普通客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;VIP小额客户&quot;)</span><br><span class="line">else:</span><br><span class="line">    if money &gt;= 1000:</span><br><span class="line">        print(&quot;非会员大客户&quot;)</span><br><span class="line">    else:</span><br><span class="line">        print(&quot;普通散客&quot;)</span><br></pre></td></tr></table></figure>
-
-
-
-<p>8.可更改对象与不可更改对象</p>
-<p>不可变类型：变量赋值 a&#x3D;5 后再赋值 a&#x3D;10，这里实际是新生成一个 int 值对象 10，再让 a 指向它，而 5 被丢弃，不是改变 a 的值，相当于新生成了 a。<br>可变类型：变量赋值 la&#x3D;[1,2,3,4] 后再赋值 la[2]&#x3D;5 则是将 list la 的第三个元素值更改，本身la没有动，只是其内部的一部分值被修改了。</p>
-<p>8.了解函数</p>
-<p><img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123044.png" alt="屏幕截图 2026-11-28 123044"></p>
-<p>a.有的函数有返回值有的没有，有返回值的可以用一个变量去接受它，没有返回值的用变量去接受输出就会为None</p>
-<p>b.<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-123901.png" alt="屏幕截图 2026-11-28 123901"></p>
-<p>输出函数名</p>
-<p>print函数中两特殊参数<img src="/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE-2026-11-28-124132.png" alt="屏幕截图 2026-11-28 124132"></p>
-<p>c.调用函数必须先定义再调用</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/11/28/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC6%E7%AB%A0/" data-id="cmxgvp1jm0005cc8faqaygyq3" data-title="计算机网络学习笔记-第6章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" data-id="cmxl3vtn7000cyo8ffatc2oaz" data-title="计算机网络学习笔记-第九章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1696,6 +1891,14 @@
       <ul>
         
           <li>
+            <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/11/sql%E6%B3%A8%E5%85%A52/">sql注入2.</a>
+          </li>
+        
+          <li>
             <a href="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/">SQL注入题解</a>
           </li>
         
@@ -1705,14 +1908,6 @@
         
           <li>
             <a href="/2026/12/05/mysql-1/">mysql.1</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/">计算机学习第11章</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/">计算机网络学习第十章</a>
           </li>
         
       </ul>
