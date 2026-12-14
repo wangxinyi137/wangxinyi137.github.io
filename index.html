@@ -71,6 +71,158 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-SQL注入题解2" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/" class="article-date">
+  <time class="dt-published" datetime="2026-12-14T00:13:53.000Z" itemprop="datePublished">2026-12-14</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/">SQL注入题解2.</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>（[HCTF 2018]WarmUp）题一：</p>
+<p>1.查看源码</p>
+<p>2.&#x2F;source访问，看php源码</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214093124603.png" alt="image-20261214093124603"></p>
+<p>&#96;</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214093757565.png" alt="image-20261214093757565"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214094204582.png" alt="image-20261214094204582"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214094608440.png" alt="image-20261214094608440"></p>
+<p>$page<code>是 PHP 的**普通变量名**，在这道 HCTF2018 WarmUp 里，它是</code>checkFile(&amp;$page)<code>函数的形参，实参是我们传给</code>file<code> 的值（</code>$_REQUEST[‘file’]&#96;）</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214092144875.png" alt="image-20261214092144875"></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$_REQUEST[&#x27;file&#x27;]` 就是你最开始提交的**完整、没有被截断修改过的内容**，也就是整条： `source.php?../../ffffllllaaaagggg</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214095014935.png" alt="image-20261214095014935"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214095121327.png" alt="image-20261214095121327"></p>
+<p>为什么要访问它</p>
+<ul>
+<li><p>这是 Web CTF 里很经典的套路：页面只给一张图，真正关键代码藏在另一个文件；</p>
+</li>
+<li><p>拿到 <code>source.php</code> 的源码，你才能看懂它的校验逻辑、白名单规则，才知道怎么绕过白名单去文件包含读 flag；</p>
+</li>
+<li><p>以后做 Web 题，拿到页面第一件事一般就是：</p>
+<p>a.看页面显示内容</p>
+<p>b.<strong>查看网页源代码，找注释、隐藏提示</strong></p>
+<p>c.抓包看响应头</p>
+<p>d.探测常见文件（<code>robots.txt</code>、<code>index.php.bak</code>、<code>source.php</code> 这类）</p>
+</li>
+</ul>
+<p>源码逻辑</p>
+<p>第一大块：checkFile 函数（校验函数）</p>
+<p>白名单：只认两个东西：<code>source.php</code>、<code>hint.php</code>。 校验一共三轮，<strong>只要任意一轮满足，就返回 true，放行</strong>：</p>
+<ol>
+<li><p><strong>第一轮</strong>：直接拿传进来的 <code>$page</code>，看是不是在白名单。 比如传 <code>file=source.php</code> → 直接通过。</p>
+</li>
+<li><p>第二轮</p>
+<p>：截取 ?前面的字符串再判断。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mb_strpos找 ?的位置；</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mb_substr把问号前面的内容切出来。 举例：</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">source.php?../../ffffllllaaaagggg</span><br></pre></td></tr></table></figure>
+
+<p>切出来问号前面是 source.php，在白名单 → 放行。</p>
+<blockquote>
+<p>重点：这里只是<strong>校验拿问号前面那一段</strong>，但是后面 <code>include</code> 用的是你传的完整原始字符串！</p>
+</blockquote>
+</li>
+<li><p><strong>第三轮</strong>：先对参数做一次 url 解码，再截取问号前面判断。 用来对付 <code>%253f</code> 这种二次编码的 <code>?</code>。</p>
+</li>
+</ol>
+<p>三轮全部不满足 → 输出 you can’t see it，不给通过。</p>
+<p>第二大块：最底下的判断逻辑</p>
+<ul>
+<li>你传了 <code>file</code> 参数</li>
+<li><code>file</code> 是字符串</li>
+<li><code>checkFile</code> 校验通过 → 就执行 <code>include(你传的完整file内容)</code>，包含这个文件！</li>
+</ul>
+<p>否则，就返回那张滑稽表情图。</p>
+<p>PHP 在 include 路径里遇到 <code>?</code>，不会把它当成 URL 参数分隔符，而是当成文件名里普通字符。 所以 <code>source.php?../../ffffllllaaaagggg</code> 交给 include，会向上跳转目录，读到 flag 文件。</p>
+<p>如果传 file&#x3D;..&#x2F;..&#x2F;ffffllllaaaagggg<br>• 第一轮：整条串不在白名单<br>• 第二轮：找不到前面合法前缀，截取出来是 ..&#x2F;..&#x2F;ffffllllaaaagggg，不在白名单<br>• 第三轮同样失败<br>• 返回 you can’t see it，被拦截。</p>
+<ul>
+<li><code>source.php</code> → 给你代码，告诉你绕过规则</li>
+<li><code>hint.php</code> → 给提示，告诉你 flag 的文件名：<code>ffffllllaaaagggg</code></li>
+</ul>
+<p>3.<strong>读取 hint.php 获取提示</strong> 构造 payload：<code>?file=hint.php</code> 校验直接通过，include 读取 </p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214095454002.png" alt="image-20261214095454002"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214095552280.png" alt="image-20261214095552280"></p>
+<p><code>hint.php</code>，得到提示：<code>flag not here, and flag in ffffllllaaaagggg</code>，知道 flag 文件名字。</p>
+<p><code>include()</code> 是 PHP 的文件包含函数。</p>
+<p>一句话作用： <strong>把指定路径的文件拿过来，插入到当前 PHP 脚本里执行 &#x2F; 输出。</strong></p>
+<ol>
+<li>如果里面是 PHP 代码，会被 PHP 解释执行；如果只是普通文本，就直接输出文字（hint.php 就只是放了一行提示文本）。</li>
+<li>和 <code>highlight_file</code> 不一样：<code>highlight_file</code> 是展示源码；<code>include</code> 是引入、运行这个文件。</li>
+</ol>
+<p>为什么要去读它</p>
+<p>我们现在只拿到了校验规则，但<strong>不知道 flag 文件叫什么、放在哪</strong>。 题目不会让你瞎猜 flag 的文件名。出题人的流程设计就是：</p>
+<ul>
+<li><code>source.php</code> → 给你代码，告诉你绕过规则</li>
+<li><code>hint.php</code> → 给提示，告诉你 flag 的文件名：<code>ffffllllaaaagggg</code></li>
+</ul>
+<p>如果不去读 <code>hint.php</code>： 你不知道要穿越去读 <code>ffffllllaaaagggg</code>，payload 根本没法构造。</p>
+<p> 读取它的方式</p>
+<p>按照代码逻辑，用 <code>file</code> 参数包含它： <code>source.php?file=hint.php</code></p>
+<ul>
+<li><code>hint.php</code> 在白名单，第一轮校验直接通过；</li>
+<li><code>include</code> 引入这个文件，把提示输出出来。</li>
+</ul>
+<p>最后<img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214101301005.png" alt="image-20261214101301005"></p>
+<p>拿到flag<img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214101331991.png" alt="image-20261214101331991"></p>
+<p>注意？可能不稳可以试<img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214101707294.png" alt="image-20261214101707294"></p>
+<p>题目二</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214105905221.png" alt="image-20261214105905221"></p>
+<p>万能密钥直接得到flag</p>
+<p>（1’ or 1&#x3D;1 #或者1‘ or ‘1’&#x3D;’1）</p>
+<p>题目三</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214112703136.png" alt="image-20261214112703136"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214112543628.png" alt="image-20261214112543628"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214112946009.png" alt="image-20261214112946009"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214113302064.png" alt="image-20261214113302064"></p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214113316980.png" alt="image-20261214113316980"></p>
+<p>题目四（[ACTF2020 新生赛]Exec）</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214123020978.png" alt="image-20261214123020978"></p>
+<ol>
+<li>先测试，输入：</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">127.0.0.1; ls</span><br></pre></td></tr></table></figure>
+
+<p>看当前目录文件。<img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214122645860.png" alt="image-20261214122645860"></p>
+<p>这个 ping 程序当前所在文件夹里，只有 index.php 这一个文件，flag 不在这个目录下。</p>
+<p>接下来就可以继续试：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">127.0.0.1; ls /</span><br></pre></td></tr></table></figure>
+
+<p>去看根目录的文件，找 flag。<img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214122711666.png" alt="image-20261214122711666"></p>
+<p>2.用cat读取文件内容（127.0.0.1 | cat &#x2F;flag）</p>
+<p><img src="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/image-20261214122917039.png" alt="image-20261214122917039"></p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/" data-id="cmxmsaqgo000dbo8ffs348vqk" data-title="SQL注入题解2." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-盲注python脚本" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/" class="article-date">
@@ -93,7 +245,8 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p><img src="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/image-20261211211757632.png" alt="image-20261211211757632"></p>
+        <img src="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/image-20261213113108101.png" alt="image-20261213113108101" style="zoom:200%;" />
+
 <p>解释：</p>
 <p>timeout&#x3D;10 就是：给这个 HTTP 请求设置一个最长等待时间，单位是秒。</p>
 <p>import requests：调用网络库，代替浏览器 &#x2F; HackBar 发包<br>2. url：靶场链接，固定不变<br>3. success_mark：判断标准，一定要抓包确认 “成功页面独有的文字”，选错脚本直接失效<br>4. for pos in range(1,21)：逐个位置猜字符，第 1 位、第 2 位……<br>5. left &#x2F; right：二分左右边界，ASCII 范围<br>6. mid &#x3D; (left + right)&#x2F;&#x2F;2：取中间值，二分核心<br>7. payload &#x3D; …：拼接盲注 SQL，把 pos、mid 动态填进去<br>8. requests.get()：发送 GET 请求，拿到服务器返回页面<br>9. if success_mark in resp.text：判断条件是否为真，调整二分边界<br>10. chr(right)：把 ASCII 数字转回字符，追加到结果</p>
@@ -125,7 +278,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/" data-id="cmxl3vtn8000gyo8fbjhn6o8o" data-title="盲注python脚本" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/" data-id="cmxmsaqgn0009bo8fh42h9gkh" data-title="盲注python脚本" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -375,11 +528,49 @@
 <p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213081950465.png" alt="image-20261213081950465"></p>
 <p>当limit被过滤时可以用以下函数替换</p>
 <p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213082549636.png" alt="image-20261213082549636"></p>
+<p>less25</p>
+<p>逗号过滤</p>
+<p>明明是三列却显示列数不要对，发现是逗号被过滤了</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213091953703.png" alt="image-20261213091953703"></p>
+<p>join的用法（用join代替逗号）</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213094435008.png" alt="image-20261213094435008"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213092819624.png" alt="image-20261213092819624"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213092304760.png" alt="image-20261213092304760"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213093056903.png" alt="image-20261213093056903"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213092953625.png" alt="image-20261213092953625"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213094547870.png" alt="image-20261213094547870"></p>
+<p>因为这道题过滤逗号所以下面这个查不出来</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213094801256.png" alt="image-20261213094801256"></p>
+<p>所以只能分开查询避开逗号</p>
+<p>less27</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213095401956.png" alt="image-20261213095401956"></p>
+<p>注释符的作用是让后面原本后台自带的单引号、LIMIT 等代码直接废掉不执行；而 or ‘1’&#x3D;’1 这套方案，是自己用单引号把语句提前收束对上，不让后台自带的引号变成多余的引号，从而不报错。<br>先写这一关原始模板：<br>SELECT * FROM users WHERE id &#x3D; ‘$id’ LIMIT 0,1;<br>￼<br>$id 是我们可控的输入，后面有固定的 ‘ LIMIT 0,1;。<br>方式 A：用注释符<br>输入：<br>plaintext<br>1’ or 1&#x3D;1 –+￼<br>拼进去之后：<br>SELECT * FROM users WHERE id &#x3D; ‘1’ or 1&#x3D;1 –+’ LIMIT 0,1;<br>￼<br>–+ 把后面那一串 ‘ LIMIT 0,1; 全部注释掉，不再参与语法。<br>这一关问题：#、– 这类注释被过滤删掉，这条路走不通。<br>方式 B：用 or ‘1’&#x3D;’1 手动闭合（替代注释）<br>我们构造输入：<br>1’ or ‘1’&#x3D;’1￼<br>拼进原始模板：<br>SELECT * FROM users WHERE id &#x3D; ‘1’ or ‘1’&#x3D;’1’ LIMIT 0,1;<br>￼<br>我们拆开引号配对：<br>• 第一个 ‘：后台开头的 ‘<br>• 我们写的 1’：这个单引号把前面 id 字符串关掉<br>• or ‘1’&#x3D;’1：这里第一个 ‘ 新开字符串，后面 ‘ 又把它关掉<br>• 最后剩下：后台自带的那个收尾 ‘<br>现在看：<br>‘1’&#x3D;’1’ 就是 ‘1’ &#x3D; ‘1’，引号刚好成对！<br>所有单引号全部配对完毕，没有多余引号，语法合法。<br>后面的 LIMIT 0,1 会正常保留、正常执行，不需要注释掉它。</p>
+<p>SELECT * FROM users WHERE id &#x3D; ‘1’ or ‘1’&#x3D;’1’ LIMIT 0,1;的目的：</p>
+<ol>
+<li><code>or &#39;1&#39;=&#39;1&#39;</code>SELECT * FROM users WHERE id &#x3D; ‘1’ or ‘1’&#x3D;’1’ LIMIT 0,1; 是永真条件，只要走到这个判断，条件就为真，数据库会匹配到数据，页面正常回显，用来证明：</li>
+</ol>
+<ul>
+<li>这里存在 SQL 注入漏洞</li>
+<li>闭合方式是单引号 <code>&#39;</code></li>
+<li><code>or</code> 关键字没有被过滤</li>
+</ul>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213102043670.png" alt="image-20261213102043670"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213102156871.png" alt="image-20261213102156871"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213102229737.png" alt="image-20261213102229737"></p>
+<p>有出入！！！</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213102317288.png" alt="image-20261213102317288"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213212147466.png" alt="image-20261213212147466"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213212201619.png" alt="image-20261213212201619"></p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213212324917.png" alt="image-20261213212324917"></p>
+<p>没法回显</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213212719127.png" alt="image-20261213212719127"></p>
+<p>可以正常注入了</p>
+<p><img src="/2026/12/11/sql%E6%B3%A8%E5%85%A52/image-20261213212533546.png" alt="image-20261213212533546"></p>
 
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/11/sql%E6%B3%A8%E5%85%A52/" data-id="cmxl3vtmy0000yo8f2l7veh9f" data-title="sql注入2." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/11/sql%E6%B3%A8%E5%85%A52/" data-id="cmxmsaqgk0003bo8fe587b9rq" data-title="sql注入2." class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -558,10 +749,181 @@
 
 <p><code>3</code> 正常、<code>4</code> 报错 → 3 列</p>
 <img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261210212147350.png" alt="image-20261210212147350" style="zoom:25%;" />
+
+
+
+
+
+<p>less8</p>
+<p>布尔盲注只有真假两个值</p>
+<p>通过写python脚本运行找到flag</p>
+<p>less9</p>
+<p>1.只有一个界面用时间盲注</p>
+<p>：<strong>它把报错全部屏蔽了，不管对错页面都显示 “You are in……”，不能靠报错、也不能靠页面内容变化判断，要用延时（sleep）来试闭合</strong>。</p>
+<p>1.先试数字型的 payload：<br>?id&#x3D;1 and sleep(5)<br>如果是数字型，这条会延时；Less9 这里不会延时。<br>2. 再试单引号闭合：<br>    ?id&#x3D;1’ and sleep(5) –+<br>    如果页面明显慢 5 秒返回 → 说明单引号成功闭合，是字符型（单引号）。</p>
+<ol start="3">
+<li>顺带对比双引号：<br> ?id&#x3D;1” and sleep(5) –+<br> 一般不会延时，排除双引号。</li>
+</ol>
+<p>2.写脚本zhaochuflag</p>
+<p>less10</p>
+<p>1.判断数字型还是字符型（字符型”）</p>
+<p>用?id&#x3D;1 and if(1&#x3D;1,sleep(3),1)</p>
+<p>看你是否有延迟没有排除数字型</p>
+<p>判断闭合方式</p>
+<p>依次用</p>
+<p>?id&#x3D;1‘ and if(1&#x3D;1,sleep(3),1) –+</p>
+<p>?id&#x3D;1’） and if(1&#x3D;1,sleep(3),1)–+</p>
+<p>?id&#x3D;1‘）） and if(1&#x3D;1,sleep(3),1)–+</p>
+<p>?id&#x3D;1“ and if(1&#x3D;1,sleep(3),1)–+</p>
+<p>看哪一个有延迟</p>
+<p>谁有就是谁</p>
+<p>2，写脚本找flag</p>
+<p>less11</p>
+<p>1.找诸如点</p>
+<p>在用户名框输入：<code>&#39;</code>，密码随便填，提交</p>
+<ul>
+<li>如果返回 MySQL 语法报错 → 证明 <code>uname</code> 可注入，单引号闭合生效</li>
+<li>如果没报错，再试 <code>&quot;)</code>、<code>&quot;</code> 等其他闭合；Less‑11 一般是单引号 ② 验证能否绕过登录： <code>uname=&#39; or 1=1 #</code>，密码随便写。如果直接登录成功，确认注入点有效。</li>
+</ul>
+<blockquote>
+<p>也可以测试 <code>passwd</code>，但这一关通常拿 <code>uname</code> 注入更方便。</p>
+</blockquote>
+<p>填了’后出现报错（报这个错：<strong>能证明参数被带入 SQL 解析</strong>，是注入的有力证据；）</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213171048635.png" alt="image-20261213171048635"></p>
+<ol>
+<li><p>输入了 </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>（单引号）放到 </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">uname</span><br></pre></td></tr></table></figure>
+
+<p>，后端拼出来的 SQL 变成类似：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT ... WHERE username=&#x27;&#x27;&#x27; AND password=&#x27;xxx&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>多出来一个单引号，引号配对乱掉，语法断裂，数据库直接抛出语法错误。</p>
+</li>
+<li><p>这个报错本身就是信号：**<code>uname</code> 参数直接拼进 SQL，存在注入点，闭合是单引号 <code>&#39;</code>**。</p>
+</li>
+</ol>
+<h3 id="验证流程"><a href="#验证流程" class="headerlink" title="验证流程"></a>验证流程</h3><ul>
+<li>输入 <code>&#39;</code> → 报语法错 ✅ 说明单引号生效</li>
+<li>输入 <code>&#39; or 1=1 #</code>，密码随便填，提交。如果直接登录成功，就确认可以利用。</li>
+<li>如果只是报错、不能登录，就改用报错注入拿数据。</li>
+</ul>
+<p>未登录页面</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213171746758.png" alt="image-20261213171746758"></p>
+<p>已登录页面</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213171820122.png" alt="image-20261213171820122"></p>
+<p>存在注入点</p>
+<p>2.用真假界面判断闭合方式</p>
+<p>依次用uname&#x3D;” or 1&#x3D;1 #</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213174033501.png" alt="image-20261213174033501"></p>
+<p>登陆失败</p>
+<p>uname&#x3D; ‘))or 1&#x3D;1 #</p>
+<p>uname&#x3D;’)or 1&#x3D;1 #</p>
+<p>uname&#x3D;’ or 1&#x3D;1 #</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213174112976.png" alt="image-20261213174112976"></p>
+<p>登录成功</p>
+<p>3.找列数试回显位</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213174324360.png" alt="image-20261213174324360"></p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213174345475.png" alt="image-20261213174345475"></p>
+<p>4.找库名</p>
+<p><img src="/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/image-20261213221136176.png" alt="image-20261213221136176"></p>
+<p>5.找表名</p>
+<p> <strong>POST 数字型注入</strong> 完整举例，后端 SQL 是这样（没有引号包裹）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT * FROM users WHERE id=1</span><br></pre></td></tr></table></figure>
+
+<p>请求包是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">POST /xxx.php HTTP/1.1</span><br><span class="line">Host: xxx</span><br><span class="line">Content-Type: application/x-www-form-urlencoded</span><br><span class="line"></span><br><span class="line">id=1</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>前提：<code>id</code> 是数字参数，后端直接拼接，不是 <code>id=&#39;1&#39;</code>。</p>
+</blockquote>
+<h2 id="步骤-1：先正常请求，建立基准"><a href="#步骤-1：先正常请求，建立基准" class="headerlink" title="步骤 1：先正常请求，建立基准"></a>步骤 1：先正常请求，建立基准</h2><p>传 <code>id=1</code>，观察页面：正常返回一条用户信息。 这是你的基准页面。</p>
+<h2 id="步骤-2：初步判断是不是数字型"><a href="#步骤-2：初步判断是不是数字型" class="headerlink" title="步骤 2：初步判断是不是数字型"></a>步骤 2：初步判断是不是数字型</h2><p>不要上来就加引号，优先用逻辑测试：</p>
+<ol>
+<li><p>传 </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 and 1=1</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>如果页面和 <code>id=1</code> 一样，正常返回 → 继续下一步</li>
+</ul>
+</li>
+<li><p>传 </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 and 1=2</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>如果页面<strong>没有数据、空白或者提示不存在</strong> ✅ 说明 <code>and</code> 被带进 SQL 执行了，数字注入嫌疑很大。</li>
+</ul>
+</li>
+</ol>
+<p>补充备选测试：</p>
+<ul>
+<li><code>id=2-1</code>：如果返回和 <code>id=1</code> 相同，也是很强的数字型特征（抓包改，避开 URL 编码问题）</li>
+<li>如果这里直接报错，就要重新判断，有可能其实是字符型。</li>
+</ul>
+<blockquote>
+<p>对比：如果是字符型，<code>id=1 and 1=1</code> 会被当成字符串，大概率不会触发逻辑变化。</p>
+</blockquote>
+<h2 id="步骤-3：确认可控、能控制查询结果"><a href="#步骤-3：确认可控、能控制查询结果" class="headerlink" title="步骤 3：确认可控、能控制查询结果"></a>步骤 3：确认可控、能控制查询结果</h2><p>两个对照：</p>
+<ul>
+<li><code>id=1 and 1=1</code> → 正常显示</li>
+<li><code>id=1 and 1=2</code> → 无结果 说明我们可以控制 SQL 的布尔结果，注入点确认成功。</li>
+</ul>
+<h2 id="步骤-4：order-by-猜查询列数"><a href="#步骤-4：order-by-猜查询列数" class="headerlink" title="步骤 4：order by 猜查询列数"></a>步骤 4：order by 猜查询列数</h2><p>用来准备后面 union 联合查询：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">id=1 order by 1</span><br><span class="line">id=1 order by 2</span><br><span class="line">id=1 order by 3</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>不报错：列数 ≥ 这个数字</li>
+<li>报语法错误：超过真实列数</li>
+</ul>
+<p>比如 <code>order by 3</code> 报错，<code>order by 2</code> 正常 → 一共 2 列。</p>
+<h2 id="步骤-5：union-找回显位置"><a href="#步骤-5：union-找回显位置" class="headerlink" title="步骤 5：union 找回显位置"></a>步骤 5：union 找回显位置</h2><p>数字型不需要闭合引号，直接写 union。 为了让 union 的结果展示出来，前面的查询要查不到东西，用负数：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=-1 union select 1,2</span><br></pre></td></tr></table></figure>
+
+<p>看页面输出哪里出现 <code>1</code>、<code>2</code>，那个位置就是回显位，后面就放我们要查的数据。</p>
+<h2 id="步骤-6：依次拿数据"><a href="#步骤-6：依次拿数据" class="headerlink" title="步骤 6：依次拿数据"></a>步骤 6：依次拿数据</h2><p>假设回显位置是第 2 列：</p>
+<ul>
+<li>查版本、当前库：</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=-1 union select version(),database()</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>查询某个库的所有表（例如 ctftraining）</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=-1 union select 1,table_name from information_schema.tables where table_schema=&#x27;ctftraining&#x27;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>查询某张表的列（flag 表）</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=-1 union select 1,column_name from information_schema.columns where table_schema=&#x27;ctftraining&#x27; and table_name=&#x27;flag&#x27;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>读取表内数据</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=-1 union select 1,flag from ctftraining.flag</span><br></pre></td></tr></table></figure>
+
+<h2 id="分支情况"><a href="#分支情况" class="headerlink" title="分支情况"></a>分支情况</h2><ol>
+<li><strong>有回显（上面这套）</strong>：优先 union，最快</li>
+<li><strong>没有回显，但是会区分 “有数据 &#x2F; 无数据”</strong>：布尔盲注，构造 <code>and ascii(substr(...))&gt;xxx</code> 二分猜字符</li>
+<li><strong>啥区别都看不出来</strong>：时间盲注 <code>and if(条件,sleep(3),0)</code>，看响应延迟判断真假</li>
+<li><strong>页面会输出 SQL 报错</strong>：报错注入（updatexml &#x2F;extractvalue）</li>
+</ol>
+<h2 id="和-POST-字符型做对比（方便你不混）"><a href="#和-POST-字符型做对比（方便你不混）" class="headerlink" title="和 POST 字符型做对比（方便你不混）"></a>和 POST 字符型做对比（方便你不混）</h2><ul>
+<li>字符型（uname 那种）：要先闭合引号，再加 and、union，最后注释后面剩余引号 <code>uname=&#39; or 1=1 -- -</code></li>
+<li>数字型（id）：没有引号，直接拼接逻辑，不需要闭合引号</li>
+</ul>
+<h2 id="实操小坑（POST-特别容易踩）"><a href="#实操小坑（POST-特别容易踩）" class="headerlink" title="实操小坑（POST 特别容易踩）"></a>实操小坑（POST 特别容易踩）</h2><ol>
+<li>不要直接在浏览器地址栏改，POST 参数在请求体，要用 Burp &#x2F; 开发者工具网络面板修改表单</li>
+<li>有些 WAF 会拦截 <code>and</code>、<code>union</code>，测试时留意</li>
+<li>不要用 <code>+</code> 在浏览器里直接测试，<code>+</code> 在 URL 编码里代表空格，抓包发送更稳</li>
+<li>确认参数：只有你修改的这一个参数变化，其他参数固定不变，才可以确定是这个注入点</li>
+</ol>
+
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxl3vtn10002yo8fe83y0dea" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/08/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A3/" data-id="cmxmsaqgf0000bo8f14rg1pfb" data-title="SQL注入题解" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -888,7 +1250,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" data-id="cmxl3vtn20004yo8fhi8h3d3y" data-title="SQL注入1." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/07/SQL%E6%B3%A8%E5%85%A51/" data-id="cmxmsaqgl0006bo8fefisdu4f" data-title="SQL注入1." class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1264,7 +1626,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxl3vtn6000byo8fat382cs5" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/mysql-1/" data-id="cmxmsaqgk0004bo8f6x86e2ia" data-title="mysql.1" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1431,7 +1793,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxl3vtn00001yo8ff26w8iav" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/05/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E4%B9%A0%E7%AC%AC11%E7%AB%A0/" data-id="cmxmsaqgn000abo8ferzz9xtn" data-title="计算机学习第11章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1522,7 +1884,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxl3vtnc000tyo8f1qlp15it" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%AC%E5%8D%81%E7%AB%A0/" data-id="cmxmsaqgt000ubo8fgm6h60m7" data-title="计算机网络学习第十章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1560,7 +1922,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/day9/" data-id="cmxl3vtn30007yo8fgy8hbstq" data-title="day9" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/day9/" data-id="cmxmsaqgj0002bo8f8vhaa2br" data-title="day9" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1611,218 +1973,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" data-id="cmxl3vtnd000uyo8fgky4frvc" data-title="计算机网络学习笔记-第八章" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-计算机网络学习笔记-第九章" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" class="article-date">
-  <time class="dt-published" datetime="2026-12-03T01:14:35.000Z" itemprop="datePublished">2026-12-03</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/">计算机网络学习笔记-第九章</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Python 正则表达式：正则就是一套 “文字匹配模板”，用来在一大段文本里找符合规则的字符串，也可以替换、拆分文字</p>
-<p>方括号 []：自选字符集合<br>[abc]：匹配 a、b、c 其中任意一个<br>[0-5]：0～5 的数字<br>[a-z]：小写字母<br>[A-Za-z]：大小写字母<br>[^0-9]：在 [] 里开头写 ^ 代表取反：不是数字</p>
-<p>数量限定（控制前面这个字符重复多少次）<br>**：前面的东西，出现 0 次或者多次（可有可无，随便多）<br>+：前面的东西，至少出现 1 次<br>?：前面的东西，出现 0 次或 1 次（可选）<br>{n}：正好 n 次<br>{n,}:至少 n 次<br>{n,m}:n～m 次<br>区分贪婪和非贪婪：<br>默认 .<em>、.+ 是贪婪：尽可能抓最长一段；<br>加问号变成 .</em>?、.+?，变成非贪婪：抓到第一个符合条件就停下</p>
-<p>r”内容”&#96; 代表：让 Python 不要处理里面的反斜杠，原样交给正则引擎</p>
-<p>正则里面这些符号有特殊含义：<br>. * + ? ( ) [ ] { } | \ ^ $<br>如果你就是想匹配这个字符本身，就要在正则里给它加 \ 转义。<br>例子：<br>• . 默认：匹配任意字符；. 才代表文字小数点<br>• ( 默认：开启分组；( 才代表字面左括号<br>• * 默认：量词；* 才代表星号文字</p>
-<p>不用 r”” 的情况下，要写两个反斜杠</p>
-<p>位置标记（不占用字符，只标记位置）</p>
-<ul>
-<li><code>^</code>：字符串<strong>开头</strong>（不在方括号里的时候）</li>
-<li><code>$</code>：字符串<strong>结尾</strong></li>
-<li><code>\b</code>：单词边界，单词和空格 &#x2F; 符号之间的位置</li>
-</ul>
-<p>A|B&#96;：A 或者 B，满足其中一个就行</p>
-<p>() 分组：</p>
-<ol>
-<li>把一部分正则打包，方便给数量符控制；</li>
-<li>提取这一小段匹配内容；</li>
-<li>后面可以用 <code>\1</code> 引用第一组</li>
-</ol>
-<p>re.search 不会直接给你字符串，返回一个匹配对象：<br>ret &#x3D; re.search(r”\d+”, “abc123def”)<br>if ret:<br>    print(ret.group())   # 拿到匹配到的完整内容<br>    print(ret.start())   # 起始下标<br>    print(ret.end())     # 结束下标<br>￼如果写了多个括号分组：ret.group(1) 获取第一组、group(2) 第二组。</p>
-<p>修饰符（flags）</p>
-<p>放在函数最后一个参数，用来改规则：</p>
-<ul>
-<li><code>re.I</code> &#x2F; <code>re.IGNORECASE</code>：忽略大小写</li>
-<li><code>re.S</code> &#x2F; <code>re.DOTALL</code>：让 <code>.</code> 可以匹配换行符（多行文本抓取常用）</li>
-<li><code>re.M</code> &#x2F; <code>re.MULTILINE</code>：让 <code>^</code> 和 <code>$</code> 按每一行的开头结尾生效</li>
-</ul>
-<p>a?&#96;：a 出现 0 或 1 次</p>
-<p>.*?&#96;：改成非贪婪匹配</p>
-<p>正则分组 ():</p>
-<p>一、基础作用 1：把多个字符当成一个整体，给量词控制<br>如果不加括号，量词只作用在它紧挨着的那一个字符。<br>import<br> re</p>
-<p>如果不加括号，量词只作用在它紧挨着的那一个字符</p>
-<p>print(re.findall(r”ab+”, “ab abbb a”))  # [‘ab’, ‘abbb’]</p>
-<p>加括号：(ab) 变成一个整体，+ 控制整个 ab</p>
-<p>print(re.findall(r”(ab)+”, “ab abab abbb”))  # [‘ab’, ‘ab’]<br>￼(ab)+ 的含义：ab 这个整体重复 1 次或多次，可以匹配 ab、abab、ababab</p>
-<p>基础作用 2：捕获分组（最常用）<br>() 默认是捕获分组：匹配成功之后，会单独保存括号里面匹配到的内容，后面可以拿出来。<br>配合 search<br>search 返回匹配对象，用 .group(n) 获取：<br>• .group() &#x2F; .group(0)：完整匹配到的全部内容<br>• .group(1)：第 1 个括号捕获的内容<br>• .group(2)：第 2 个括号捕获的内容<br>s &#x3D; “name:alice,age:20”<br>res &#x3D; re.search(r”name:(\w+),age:(\d+)”, s)<br>print(res.group(0))   # name:alice,age:20 完整匹配<br>print(res.group(1))   # alice 第一组<br>print(res.group(2))   # 20 第二组<br>￼<br>配合 findall<br>findall 规则：<br>• 没有分组：返回全部完整匹配字符串<br>• 有捕获分组：优先返回分组里面的内容<br>◦ 单个捕获分组：列表里面是每组捕获的字符串<br>◦ 多个捕获分组：列表里面是一个个元组，每个元组存放各组内容<br>￼<br>单个捕获分组</p>
-<p>print(re.findall(r”name:(\w+)”, “name:alice name:bob”))</p>
-<p>[‘alice’, ‘bob’]</p>
-<p>两个捕获分组</p>
-<p>print(re.findall(r”name:(\w+),age:(\d+)”, “name:alice,age:20 name:bob,age:18”))</p>
-<p>[(‘alice’, ‘20’), (‘bob’, ‘18’)]</p>
-<p>import re<br>s &#x3D; “cat dog cat dog”<br>res &#x3D; re.search(r”(\w+) (\w+) \1 \2”, s)<br>print(res.group())</p>
-<p>输出：cat dog cat dog</p>
-<p>print(res.group(1), res.group(2))</p>
-<p>输出：cat dog</p>
-<p>详细解析：</p>
-<p> (\w+)  ①：第 1 捕获分组， \w+  匹配连续单词字符，这里抓到  cat </p>
-<ul>
-<li>空格：字面空格</li>
-<li>(\w+)  ②：第 2 捕获分组，抓到  dog </li>
-<li>空格</li>
-<li>\1 ：反向引用，代表【第 1 分组之前抓到的原文】→  cat </li>
-<li>空格</li>
-<li>\2 ：反向引用，代表【第 2 分组之前抓到的原文】→  dog</li>
-</ul>
-<p>所以整条正则要求的结构就是：<br> 【单词1】 【单词2】 【和单词1一模一样】 【和单词2一模一样】 </p>
-<p>在字符串  cat dog cat dog  里刚好满足。</p>
-<p>两个 group 的区别</p>
-<ul>
-<li>res.group() ：完整匹配到的全部内容 →  cat dog cat dog </li>
-<li>res.group(1) ：只拿第 1 个括号捕获的内容 →  cat </li>
-<li>res.group(2) ：只拿第 2 个括号捕获的内容 →  dog</li>
-</ul>
-<p>分组嵌套：</p>
-<p>分组可以嵌套，编号规则：<strong>按左括号出现的先后顺序编号</strong></p>
-<p>re.match() </p>
-<p>一句话：<br> re.match(pattern, string)  只从字符串的开头位置尝试匹配，开头不满足直接匹配失败，不会往后搜。<br>对比： re.search()  是在整个字符串里面到处找，找到第一个符合的就返回。</p>
-<p>基础语法：</p>
-<p>import re<br>res &#x3D; re.match(正则, 待匹配字符串)</p>
-<ul>
-<li>匹配成功：返回匹配对象，可以用  .group()  拿结果</li>
-<li>匹配失败：得到  None ，直接  .group()  会报错</li>
-</ul>
-<p>例子1：</p>
-<p>import re<br>s &#x3D; “hello world”<br>res &#x3D; re.match(r”hello”, s)<br>print(res.group())   # hello，开头就是 hello，匹配成功</p>
-<p>res &#x3D; re.match(r”world”, s)<br>print(res)  # None！world 在后面，不在开头，match 不往后找</p>
-<p>例子2 带分组</p>
-<p>import re<br>s &#x3D; “cat dog”<br>res &#x3D; re.match(r”(\w+) (\w+)”, s)<br>print(res.group())    # cat dog<br>print(res.group(1))   # cat<br>print(res.group(2))   # dog</p>
-<p>例子3 </p>
-<p>s &#x3D; “abc123”<br>res &#x3D; re.match(r”123”, s)<br>print(res) # None</p>
-<p> 123  在中间， match  不扫描后面。</p>
-<p>注意：match  适合校验：比如字符串必须以指定内容开头（校验协议、手机号前缀等）</p>
-<p>re.search：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">re.search(pattern, string, flags=0)</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li><code>pattern</code>：正则模板，推荐 <code>r&quot;&quot;</code> 原始字符串</li>
-<li><code>string</code>：要被搜索的文本</li>
-<li><code>flags</code>：修饰符，可选（<code>re.I</code>、<code>re.S</code> 等）</li>
-</ul>
-<p>返回值判断（非常重要）</p>
-<ul>
-<li>匹配成功 → <code>re.Match</code> 对象</li>
-<li>匹配失败 → <code>None</code></li>
-<li><code>None</code> 在 if 判断里是假，所以一定要判空，直接 <code>.group()</code> 会报错</li>
-</ul>
-<p>示例：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">import re</span><br><span class="line">text = &quot;hello 123 world 456&quot;</span><br><span class="line">m = re.search(r&quot;\d+&quot;, text)</span><br><span class="line">if m:</span><br><span class="line">    print(&quot;匹配到了&quot;)</span><br><span class="line">else:</span><br><span class="line">    print(&quot;没有匹配&quot;)</span><br></pre></td></tr></table></figure>
-
-<p>拿内容、位置：</p>
-<ul>
-<li><code>m.group()</code> &#x2F; <code>m.group(0)</code>：完整匹配到的全部文本</li>
-<li><code>m.group(1)</code>：第 1 个捕获分组内容，<code>group(2)</code> 第二个分组</li>
-<li><code>m.start()</code>：匹配片段起始下标</li>
-<li><code>m.end()</code>：匹配片段结束下标</li>
-<li><code>m.span()</code>：返回 <code>(start, end)</code> 元组</li>
-</ul>
-<p>典型场景：</p>
-<p>适合：只想确认 “有没有”、提取<strong>第一个符合条件</strong>的片段，同时需要拿到分组、位置信息。</p>
-<p>re.sub 的作用：用正则找到匹配内容，替换成别的内容<br>语法：re.sub(pattern, repl, string, count&#x3D;0, flags&#x3D;0)<br>• pattern：正则模板<br>• repl：替换后的内容（可以是字符串，也可以是函数）<br>• string：原始文本<br>• count：最多替换多少次，默认 0 &#x3D; 全部替换<br>• flags：修饰符</p>
-<p>例子一：把所有匹配到的内容换成固定字符串。</p>
-<p>import re</p>
-<p>s &#x3D; “苹果 香蕉 苹果 橙子”<br>res &#x3D; re.sub(r”苹果”, “西瓜”, s)<br>print(res)<br>输出：<br>西瓜 香蕉 西瓜 橙子</p>
-<p>例子二：一次性把多个符号都换成同一个东西。 例：把逗号、分号全部换成空格</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;a,b;c,d&quot;</span><br><span class="line">res = re.sub(r&quot;[,;]&quot;, &quot; &quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
-
-<p>输出：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a b c d</span><br></pre></td></tr></table></figure>
-
-
-
-<p>例子三：调换日期顺序</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s = &quot;2026-12-04&quot;</span><br><span class="line">res = re.sub(r&quot;(\d&#123;4&#125;)-(\d&#123;2&#125;)-(\d&#123;2&#125;)&quot;, r&quot;\2/\3/\1&quot;, s)</span><br><span class="line">print(res)</span><br></pre></td></tr></table></figure>
-
-<p>先看正则里三个分组：</p>
-<ul>
-<li><code>(\d&#123;4&#125;)</code> → 分组 1：<code>2026</code>（年）</li>
-<li><code>(\d&#123;2&#125;)</code> → 分组 2：<code>12</code>（月）</li>
-<li><code>(\d&#123;2&#125;)</code> → 分组 3：<code>04</code>（日）</li>
-</ul>
-<p>替换模板：<code>r&quot;\2/\3/\1&quot;</code></p>
-<ul>
-<li><code>\2</code> → 月</li>
-<li><code>\3</code> → 日</li>
-<li><code>\1</code> → 年</li>
-</ul>
-<p>拼在一起就是：<code>12/04/2026</code>。</p>
-<p>相当于把抓到的几段内容，<strong>重新排列顺序</strong>。</p>
-<p>注意：在很多场景下 <code>\1</code> 会被 Python 字符串提前解析，不一定能正常传给正则替换引擎。 两边都加上 <code>r&quot;&quot;</code>，反斜杠原样保留，交给 <code>re.sub</code> 识别成分组引用，更稳妥</p>
-<ul>
-<li><code>re.search</code>：<strong>任意位置，找到第一个就停</strong></li>
-<li><code>re.match</code>：只从字符串最开头匹配，开头不满足直接 <code>None</code></li>
-<li><code>re.findall</code>：全文全部匹配，返回列表，不返回 Match 对象</li>
-</ul>
-<p><code>search</code> 返回 Match 对象，<code>findall</code> 返回列表，行为不一样</p>
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203093342319.png" alt="image-20261203093342319" style="zoom:50%;" />
-
-
-
-
-
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203091636111.png" alt="image-20261203091636111" style="zoom:25%;" />
-
-
-
-
-
-
-
-<p>两种写法结果一样但是第二种明显更简洁</p>
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092016505.png" alt="image-20261203092016505" style="zoom:25%;" />
-
-<p>空格也在&#x2F;D里面所以yuan空格后遇到数字再停下</p>
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092447846.png" alt="image-20261203092447846" style="zoom:25%;" />
-
-<p>出现两个cat，但是我们只想要完整单词cat所以就要用&#x2F;b</p>
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203092913772.png" alt="image-20261203092913772" style="zoom:25%;" />
-
-<p>他把边界是数字字母的淘汰，但是它包含空格</p>
-<img src="/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/image-20261203093130590.png" alt="image-20261203093130590" style="zoom:25%;" />
-
-<p>前后都加边界</p>
-<p>练习;</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">text = &quot;hi hihi, hi!&quot;</span><br><span class="line">res = re.findall(r&quot;\bhi\b&quot;, text)</span><br><span class="line">print(res) # [&#x27;hi&#x27;, &#x27;hi&#x27;]</span><br></pre></td></tr></table></figure>
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E4%B9%9D%E7%AB%A0/" data-id="cmxl3vtn7000cyo8ffatc2oaz" data-title="计算机网络学习笔记-第九章" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://wangxinyi137.github.io/2026/12/03/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E7%AC%AC%E5%85%AB%E7%AB%A0/" data-id="cmxmsaqgt000vbo8fgt9ahifb" data-title="计算机网络学习笔记-第八章" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1891,6 +2042,10 @@
       <ul>
         
           <li>
+            <a href="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/">SQL注入题解2.</a>
+          </li>
+        
+          <li>
             <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
           </li>
         
@@ -1904,10 +2059,6 @@
         
           <li>
             <a href="/2026/12/07/SQL%E6%B3%A8%E5%85%A51/">SQL注入1.</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/05/mysql-1/">mysql.1</a>
           </li>
         
       </ul>
