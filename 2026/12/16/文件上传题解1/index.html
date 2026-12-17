@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>文件上传题解1. | 王欣旖的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="pass1 绕过前端js检测 pass2   只允许这三种类型  bp抓包改content type为这三种的一种 放行关拦截 上传成功 pass3 拦截代码  用不在黑名单里的后缀绕过  pass4（）    pass5 shell.php. .绕过  pass6 大写绕过 pass7 末尾空格绕过 pass8 末尾加点绕过 pass9 ::$DATA绕过 pass10 代码分析 1234567">
+<meta property="og:type" content="article">
+<meta property="og:title" content="文件上传题解1.">
+<meta property="og:url" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/index.html">
+<meta property="og:site_name" content="王欣旖的博客">
+<meta property="og:description" content="pass1 绕过前端js检测 pass2   只允许这三种类型  bp抓包改content type为这三种的一种 放行关拦截 上传成功 pass3 拦截代码  用不在黑名单里的后缀绕过  pass4（）    pass5 shell.php. .绕过  pass6 大写绕过 pass7 末尾空格绕过 pass8 末尾加点绕过 pass9 ::$DATA绕过 pass10 代码分析 1234567">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143413233.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143430200.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143546846.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216145612823.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216145830205.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216150405582.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172629676.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153735086.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153844007.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153925202.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216155140811.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216164244936.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216170638036.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183545914.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216171443691.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172745631.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172812814.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216174847679.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216184011000.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183845182.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216180004513.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216175930980.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183707185.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216182957035.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200715480.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200758109.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195115039.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195133624.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216194830178.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216194916462.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195019935.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200845916.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200449004.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201108246.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201125413.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201753296.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201308107.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216202232140.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217074714417.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075229971.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075317867.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216205730844.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216205748936.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075755972.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210237329.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210325495.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217080322304.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217080546267.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217081017162.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210430125.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210720147.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092740417.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092006623.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092036472.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092354274.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092309355.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093136662.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093245957.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093319142.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093748482.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217094147622.png">
+<meta property="og:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217094337042.png">
+<meta property="article:published_time" content="2026-12-16T06:32:28.000Z">
+<meta property="article:modified_time" content="2026-12-17T01:45:28.422Z">
+<meta property="article:author" content="hahaha">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143413233.png">
+  
+    <link rel="alternate" href="/atom.xml" title="王欣旖的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">王欣旖的博客</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://wangxinyi137.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-文件上传题解1" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/" class="article-date">
+  <time class="dt-published" datetime="2026-12-16T06:32:28.000Z" itemprop="datePublished">2026-12-16</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      文件上传题解1.
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>pass1</p>
+<p>绕过前端js检测</p>
+<p>pass2</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143413233.png" alt="image-20261216143413233"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143430200.png" alt="image-20261216143430200"></p>
+<p>只允许这三种类型</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216143546846.png" alt="image-20261216143546846"></p>
+<p>bp抓包改content type为这三种的一种</p>
+<p>放行关拦截</p>
+<p>上传成功</p>
+<p>pass3</p>
+<p>拦截代码<img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216145612823.png" alt="image-20261216145612823"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216145830205.png" alt="image-20261216145830205"></p>
+<p>用不在黑名单里的后缀绕过</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216150405582.png" alt="image-20261216150405582"></p>
+<p>pass4（<img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172629676.png" alt="image-20261216172629676">）</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153735086.png" alt="image-20261216153735086"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153844007.png" alt="image-20261216153844007"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216153925202.png" alt="image-20261216153925202"></p>
+<p>pass5</p>
+<p>shell.php. .绕过</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216155140811.png" alt="image-20261216155140811"></p>
+<p>pass6</p>
+<p>大写绕过</p>
+<p>pass7</p>
+<p>末尾空格绕过</p>
+<p>pass8</p>
+<p>末尾加点绕过</p>
+<p>pass9</p>
+<p>::$DATA绕过</p>
+<p>pass10</p>
+<p>代码分析</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$deny_ext</span> = <span class="keyword">array</span>(<span class="string">&quot;.php&quot;</span>,<span class="string">&quot;.php5&quot;</span>,<span class="string">&quot;.php4&quot;</span>,<span class="string">&quot;.php3&quot;</span>,<span class="string">&quot;.php2&quot;</span>,<span class="string">&quot;.html&quot;</span>,<span class="string">&quot;.htm&quot;</span>,<span class="string">&quot;.phtml&quot;</span>,<span class="string">&quot;.pht&quot;</span>,<span class="string">&quot;.pHp&quot;</span>,<span class="string">&quot;.pHp5&quot;</span>,<span class="string">&quot;.pHp4&quot;</span>,<span class="string">&quot;.pHp3&quot;</span>,<span class="string">&quot;.pHp2&quot;</span>,<span class="string">&quot;.Html&quot;</span>,<span class="string">&quot;.Htm&quot;</span>,<span class="string">&quot;.pHtml&quot;</span>,<span class="string">&quot;.jsp&quot;</span>,<span class="string">&quot;.jspa&quot;</span>,<span class="string">&quot;.jspx&quot;</span>,<span class="string">&quot;.jsw&quot;</span>,<span class="string">&quot;.jsv&quot;</span>,<span class="string">&quot;.jspf&quot;</span>,<span class="string">&quot;.jtml&quot;</span>,<span class="string">&quot;.jSp&quot;</span>,<span class="string">&quot;.jSpx&quot;</span>,<span class="string">&quot;.jSpa&quot;</span>,<span class="string">&quot;.jSw&quot;</span>,<span class="string">&quot;.jSv&quot;</span>,<span class="string">&quot;.jSpf&quot;</span>,<span class="string">&quot;.jHtml&quot;</span>,<span class="string">&quot;.asp&quot;</span>,<span class="string">&quot;.aspx&quot;</span>,<span class="string">&quot;.asa&quot;</span>,<span class="string">&quot;.asax&quot;</span>,<span class="string">&quot;.ascx&quot;</span>,<span class="string">&quot;.ashx&quot;</span>,<span class="string">&quot;.asmx&quot;</span>,<span class="string">&quot;.cer&quot;</span>,<span class="string">&quot;.aSp&quot;</span>,<span class="string">&quot;.aSpx&quot;</span>,<span class="string">&quot;.aSa&quot;</span>,<span class="string">&quot;.aSax&quot;</span>,<span class="string">&quot;.aScx&quot;</span>,<span class="string">&quot;.aShx&quot;</span>,<span class="string">&quot;.aSmx&quot;</span>,<span class="string">&quot;.cEr&quot;</span>,<span class="string">&quot;.sWf&quot;</span>,<span class="string">&quot;.swf&quot;</span>,<span class="string">&quot;.htaccess&quot;</span>,<span class="string">&quot;.ini&quot;</span>);</span><br><span class="line">       <span class="variable">$file_name</span> = <span class="title function_ invoke__">trim</span>(<span class="variable">$_FILES</span>[<span class="string">&#x27;upload_file&#x27;</span>][<span class="string">&#x27;name&#x27;</span>]);</span><br><span class="line">       <span class="variable">$file_name</span> = <span class="title function_ invoke__">deldot</span>(<span class="variable">$file_name</span>);<span class="comment">//删除文件名末尾的点</span></span><br><span class="line">       <span class="variable">$file_ext</span> = <span class="title function_ invoke__">strrchr</span>(<span class="variable">$file_name</span>, <span class="string">&#x27;.&#x27;</span>);</span><br><span class="line">       <span class="variable">$file_ext</span> = <span class="title function_ invoke__">strtolower</span>(<span class="variable">$file_ext</span>); <span class="comment">//转换为小写</span></span><br><span class="line">       <span class="variable">$file_ext</span> = <span class="title function_ invoke__">str_ireplace</span>(<span class="string">&#x27;::$DATA&#x27;</span>, <span class="string">&#x27;&#x27;</span>, <span class="variable">$file_ext</span>);<span class="comment">//去除字符串::$DATA</span></span><br><span class="line">       <span class="variable">$file_ext</span> = <span class="title function_ invoke__">trim</span>(<span class="variable">$file_ext</span>); <span class="comment">//首尾去空</span></span><br><span class="line">       </span><br></pre></td></tr></table></figure>
+
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216164244936.png" alt="image-20261216164244936"></p>
+<p>pass11</p>
+<p>双写分析</p>
+<p>代码分析</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$deny_ext</span> = <span class="keyword">array</span>(<span class="string">&quot;php&quot;</span>,<span class="string">&quot;php5&quot;</span>,<span class="string">&quot;php4&quot;</span>,<span class="string">&quot;php3&quot;</span>,<span class="string">&quot;php2&quot;</span>,<span class="string">&quot;html&quot;</span>,<span class="string">&quot;htm&quot;</span>,<span class="string">&quot;phtml&quot;</span>,<span class="string">&quot;pht&quot;</span>,<span class="string">&quot;jsp&quot;</span>,<span class="string">&quot;jspa&quot;</span>,<span class="string">&quot;jspx&quot;</span>,<span class="string">&quot;jsw&quot;</span>,<span class="string">&quot;jsv&quot;</span>,<span class="string">&quot;jspf&quot;</span>,<span class="string">&quot;jtml&quot;</span>,<span class="string">&quot;asp&quot;</span>,<span class="string">&quot;aspx&quot;</span>,<span class="string">&quot;asa&quot;</span>,<span class="string">&quot;asax&quot;</span>,<span class="string">&quot;ascx&quot;</span>,<span class="string">&quot;ashx&quot;</span>,<span class="string">&quot;asmx&quot;</span>,<span class="string">&quot;cer&quot;</span>,<span class="string">&quot;swf&quot;</span>,<span class="string">&quot;htaccess&quot;</span>,<span class="string">&quot;ini&quot;</span>);</span><br><span class="line"></span><br><span class="line">       <span class="variable">$file_name</span> = <span class="title function_ invoke__">trim</span>(<span class="variable">$_FILES</span>[<span class="string">&#x27;upload_file&#x27;</span>][<span class="string">&#x27;name&#x27;</span>]);</span><br><span class="line">       <span class="variable">$file_name</span> = <span class="title function_ invoke__">str_ireplace</span>(<span class="variable">$deny_ext</span>,<span class="string">&quot;&quot;</span>, <span class="variable">$file_name</span>);</span><br><span class="line">       <span class="variable">$temp_file</span> = <span class="variable">$_FILES</span>[<span class="string">&#x27;upload_file&#x27;</span>][<span class="string">&#x27;tmp_name&#x27;</span>];</span><br><span class="line">       <span class="variable">$img_path</span> = UPLOAD_PATH.<span class="string">&#x27;/&#x27;</span>.<span class="variable">$file_name</span>;        </span><br><span class="line">       <span class="keyword">if</span> (<span class="title function_ invoke__">move_uploaded_file</span>(<span class="variable">$temp_file</span>, <span class="variable">$img_path</span>)) &#123;</span><br><span class="line">           <span class="variable">$is_upload</span> = <span class="literal">true</span>;</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216170638036.png" alt="image-20261216170638036"></p>
+<p>pass12</p>
+<p>代码分析</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183545914.png" alt="image-20261216183545914"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216171443691.png" alt="image-20261216171443691"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172745631.png" alt="image-20261216172745631"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216172812814.png" alt="image-20261216172812814"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216174847679.png" alt="image-20261216174847679"></p>
+<p>pass13</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216184011000.png" alt="image-20261216184011000"></p>
+<p>send to repeater</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183845182.png" alt="image-20261216183845182"></p>
+<p>解码后点击send，在render里查看上传成功</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216180004513.png" alt="image-20261216180004513"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216175930980.png" alt="image-20261216175930980"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216183707185.png" alt="image-20261216183707185"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216182957035.png" alt="image-20261216182957035"></p>
+<p>小总结：前面的只是在filename里改后缀但是13关之后它会将这个文件打开查看时候是jpg等等并且还要用了文件包含漏洞运行我们的php代码</p>
+<p>所以我们要在正常的图片里插入php</p>
+<p>pass15</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200715480.png" alt="image-20261216200715480"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200758109.png" alt="image-20261216200758109"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195115039.png" alt="image-20261216195115039"></p>
+<p>制作后上传即可</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195133624.png" alt="image-20261216195133624"></p>
+<p>在新标签里复制图片链接</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216194830178.png" alt="image-20261216194830178"></p>
+<p>得到图片地址</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216194916462.png" alt="image-20261216194916462"></p>
+<p>按如下方式拼接打开就可运行我们的php代码</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216195019935.png" alt="image-20261216195019935"></p>
+<p>pass16</p>
+<p>代码分析</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200845916.png" alt="image-20261216200845916"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216200449004.png" alt="image-20261216200449004"></p>
+<p>pass17</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201108246.png" alt="image-20261216201108246"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201125413.png" alt="image-20261216201125413"></p>
+<p>这三关解题方法一样</p>
+<p>pass18</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201753296.png" alt="image-20261216201753296"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216201308107.png" alt="image-20261216201308107"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216202232140.png" alt="image-20261216202232140"></p>
+<p>linux17</p>
+<p>先clean载荷位置再再info.php后面空一格选中空格添加$</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217074714417.png" alt="image-20261217074714417"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075229971.png" alt="image-20261217075229971"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075317867.png"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216205730844.png" alt="image-20261216205730844"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216205748936.png" alt="image-20261216205748936"></p>
+<p>开始攻击</p>
+<p>之后再频繁访问</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217075755972.png" alt="image-20261217075755972"></p>
+<p>pass18</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210237329.png" alt="image-20261216210237329"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210325495.png" alt="image-20261216210325495"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217080322304.png" alt="image-20261217080322304"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217080546267.png" alt="image-20261217080546267"></p>
+<p>用7z这个文件去爆破</p>
+<p>之后跟17一样的步骤</p>
+<p>发送到爆破模块clean‘加$</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217081017162.png" alt="image-20261217081017162"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210430125.png" alt="image-20261216210430125"></p>
+<p>直接开始爆破</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261216210720147.png" alt="image-20261216210720147"></p>
+<p>pass19</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092740417.png" alt="image-20261217092740417"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092006623.png" alt="image-20261217092006623"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092036472.png" alt="image-20261217092036472"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092354274.png" alt="image-20261217092354274"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217092309355.png" alt="image-20261217092309355"></p>
+<p>放包</p>
+<p>注意<img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093136662.png" alt="image-20261217093136662"></p>
+<p>方法二</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093245957.png" alt="image-20261217093245957"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093319142.png" alt="image-20261217093319142"></p>
+<p>pass20（白名单+数组绕过）</p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217093748482.png" alt="image-20261217093748482"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217094147622.png" alt="image-20261217094147622"></p>
+<p><img src="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/image-20261217094337042.png" alt="image-20261217094337042"></p>
+<p>放包</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://wangxinyi137.github.io/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/" data-id="cmxqwf7350006dk8f1alo8hui" data-title="文件上传题解1." class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/17/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%961/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          反序列化1.
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/15/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A01/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">文件上传1.</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/linux/">linux</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/py/">py</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pycharm/" rel="tag">pycharm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/linux/" style="font-size: 10px;">linux</a> <a href="/tags/pycharm/" style="font-size: 10px;">pycharm</a> <a href="/tags/python/" style="font-size: 20px;">python</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/17/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%961/">反序列化1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%A2%98%E8%A7%A31/">文件上传题解1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/15/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A01/">文件上传1.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/14/SQL%E6%B3%A8%E5%85%A5%E9%A2%98%E8%A7%A32/">SQL注入题解2.</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/11/%E7%9B%B2%E6%B3%A8python%E8%84%9A%E6%9C%AC/">盲注python脚本</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 hahaha<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
